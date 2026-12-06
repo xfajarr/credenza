@@ -18,3 +18,9 @@ Host the dashboard, record the video from a fresh `MARKET=hedera` demo run, writ
 
 ## Blockers / open questions
 - Max video length, two prizes from the same sponsor allowed?
+
+## Frontend redesign (19:00 WIB)
+- Fullscreen 3D "Glass Core Exchange" (React Three Fiber, procedural robots: recruiter, agent-good, agent-bad, underwriter, glass test core, spread columns, first-loss coins, underwriter blocks that fly back on withdraw, job crate). Driven by the same live Hedera data.
+- Info moved to floating HUD panels (dock tabs: Agents, Jobs, Bot log, ENS). ENS tab shows ENSv2 names, derived active/pruned, EAC note (keeper can only write cds.spread) with resolver link.
+- Palette midnight/cyan/violet/coral, fonts Oxanium + Barlow + IBM Plex Mono, icon set from Codex (`web/src/components/icons.tsx`).
+- Static export verified (`out/` served locally, live mode renders).
