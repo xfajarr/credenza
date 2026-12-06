@@ -17,17 +17,22 @@ Screen layout: dashboard https://credenza.goon4.site full-screen on the left, te
 | 4:15–4:45 | Terminal later ticks: agent-good streak, underwriter adds | "agent-good builds a streak; the underwriter adds capital behind it, within its limits. Trust follows evidence." |
 | 4:45–5:00 | README "How the underwriter agent decides" | "Credenza: a risk market for AI agents, on Hedera. Contract, agent and log are all live on testnet." |
 
-## Recording day: who does what
+## Recording: no one needs to be awake
 
-The recorder only needs a browser and screen capture. The backend runs on our AWS box.
+The server runs the demo by itself until 23:45 WIB: every 15 minutes (:00, :15, :30, :45) it starts a
+fresh market and replays the whole story. The recorder only needs a browser and screen capture.
 
-1. Recorder: tell us "ready" ~5 min before recording.
-2. Backend (us): stop the server agent, seed a fresh market, `./scripts/deploy-web.sh`, then start
-   `credenza-agent live` (with traffic) on the server. The canary job and the withdraw land within
-   the first 2-3 minutes, so start recording the dashboard as soon as we say "live".
-3. Recorder shows: dashboard https://credenza.goon4.site, the HCS topic on HashScan
-   (https://hashscan.io/testnet/topic/0.0.11762586), and the README section
-   "How the underwriter agent decides". Terminal footage is optional: we can send a screen grab of the
-   agent log, or share `ssh credenza@13.228.42.197 'tail -f ~/agent.log'` output.
-4. Key numbers to say: Qwen 3.8 (berryken-main) 100% vs rules 85% vs GLM 52% (docs/BENCH.md); agent-bad's spread
-   jumps from ~2-7% to ~11% after the withdraw; every decision is on Hedera Consensus Service.
+1. Open https://credenza.goon4.site a minute before a slot (e.g. 22:14). At the slot the job count
+   drops to 0: that's the reset.
+2. Start recording ~2 minutes after the slot (e.g. 22:17). In the next ~3 minutes you see: job 0
+   to agent-bad passes; job 1 (the canary invoice) fails, the hirer is refunded; the underwriter
+   withdraws from agent-bad (by: llm, Qwen 3.8), agent-bad's spread jumps; next jobs go to agent-good.
+   Each market stops after 8 jobs.
+3. For the "it's on-chain / auditable" shots: the HCS topic https://hashscan.io/testnet/topic/0.0.11762586
+   (newest messages at top) and any tx link from the dashboard.
+4. Missed something? Wait for the next slot and record again.
+5. Numbers to say: Qwen 3.8 (berryken-main) 100% vs if/else rules 85% vs GLM 52% on 13 scenarios
+   (docs/BENCH.md); every decision is on Hedera Consensus Service with what the rules would have done.
+
+After 23:45 the last market stays live with the underwriter running (no new jobs), which is what
+judges will see.
