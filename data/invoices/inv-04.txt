@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1004
+Tanggal: 2026-08-15
+Penjual: PT Nusantara Cloud  NPWP: 52.203.962.7-278.205
+Pembeli: CV Toko Maju
+Mata uang: IDR
+
+  Desain logo            4 x   1800000.00 =   7200000.00
+  Desain logo            1 x    250000.00 =    250000.00
+  Jasa konsultasi        5 x   2400000.00 =  12000000.00
+  Desain logo           10 x   2350000.00 =  23500000.00
+
+Subtotal: 42950000.00
+PPN 11%: 4724500.00
+TOTAL: 47674500.00

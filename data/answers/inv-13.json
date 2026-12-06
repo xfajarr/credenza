@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1013",
+  "issue_date": "2026-10-25",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "93.663.341.9-805.317",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Lisensi software",
+      "quantity": 9,
+      "unit_price": 66.42,
+      "amount": 597.78
+    }
+  ],
+  "subtotal": 597.78,
+  "tax": 65.76,
+  "total": 663.54
+}

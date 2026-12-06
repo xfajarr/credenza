@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1028",
+  "issue_date": "2026-10-16",
+  "seller_name": "PT Garuda Data Solusi",
+  "seller_tax_id": "40.477.969.9-173.993",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "IDR",
+  "line_items": [
+    {
+      "description": "Audit keamanan",
+      "quantity": 10,
+      "unit_price": 100000,
+      "amount": 1000000
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 1,
+      "unit_price": 900000,
+      "amount": 900000
+    }
+  ],
+  "subtotal": 1900000,
+  "tax": 209000,
+  "total": 2109000
+}

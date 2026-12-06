@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1032",
+  "issue_date": "2026-09-03",
+  "seller_name": "CV Batik Nusantara",
+  "seller_tax_id": "80.504.820.7-993.122",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Server bulanan",
+      "quantity": 9,
+      "unit_price": 508.94,
+      "amount": 4580.46
+    }
+  ],
+  "subtotal": 4580.46,
+  "tax": 503.85,
+  "total": 5084.31
+}

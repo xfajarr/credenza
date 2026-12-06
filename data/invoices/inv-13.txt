@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1013
+Tanggal: 2026-10-25
+Penjual: PT Sinar Jaya Abadi  NPWP: 93.663.341.9-805.317
+Pembeli: Hedera Foods Indonesia
+Mata uang: USD
+
+  Lisensi software       9 x        66.42 =       597.78
+
+Subtotal: 597.78
+PPN 11%: 65.76
+TOTAL: 663.54

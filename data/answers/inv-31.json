@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1031",
+  "issue_date": "2026-02-27",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "60.223.306.6-238.514",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Lisensi software",
+      "quantity": 2,
+      "unit_price": 42.23,
+      "amount": 84.46
+    },
+    {
+      "description": "Pelatihan tim",
+      "quantity": 2,
+      "unit_price": 58.16,
+      "amount": 116.32
+    }
+  ],
+  "subtotal": 200.78,
+  "tax": 22.09,
+  "total": 222.87
+}

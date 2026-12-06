@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1034",
+  "issue_date": "2026-07-08",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "59.625.510.7-225.092",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Desain logo",
+      "quantity": 6,
+      "unit_price": 145.96,
+      "amount": 875.76
+    },
+    {
+      "description": "Pelatihan tim",
+      "quantity": 4,
+      "unit_price": 225.06,
+      "amount": 900.24
+    }
+  ],
+  "subtotal": 1776,
+  "tax": 195.36,
+  "total": 1971.36
+}

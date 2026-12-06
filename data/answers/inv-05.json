@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1005",
+  "issue_date": "2026-01-07",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "42.720.130.8-080.717",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Lisensi software",
+      "quantity": 8,
+      "unit_price": 479.68,
+      "amount": 3837.44
+    }
+  ],
+  "subtotal": 3837.44,
+  "tax": 422.12,
+  "total": 4259.56
+}

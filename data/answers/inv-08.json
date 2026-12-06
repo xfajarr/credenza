@@ -1,0 +1,31 @@
+{
+  "invoice_number": "INV/2026/1008",
+  "issue_date": "2026-05-03",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "47.168.481.6-195.735",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 5,
+      "unit_price": 12.51,
+      "amount": 62.55
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 1,
+      "unit_price": 186.89,
+      "amount": 186.89
+    },
+    {
+      "description": "Audit keamanan",
+      "quantity": 2,
+      "unit_price": 383.08,
+      "amount": 766.16
+    }
+  ],
+  "subtotal": 1015.6,
+  "tax": 111.72,
+  "total": 1127.32
+}

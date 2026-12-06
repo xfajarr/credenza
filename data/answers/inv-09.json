@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1009",
+  "issue_date": "2026-05-06",
+  "seller_name": "PT Kopi Kenangan Logistik",
+  "seller_tax_id": "12.542.441.6-780.887",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Server bulanan",
+      "quantity": 1,
+      "unit_price": 276.14,
+      "amount": 276.14
+    }
+  ],
+  "subtotal": 276.14,
+  "tax": 30.38,
+  "total": 306.52
+}

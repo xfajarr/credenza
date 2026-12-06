@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1025",
+  "issue_date": "2026-05-18",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "40.237.385.7-318.243",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Desain logo",
+      "quantity": 3,
+      "unit_price": 44.6,
+      "amount": 133.8
+    }
+  ],
+  "subtotal": 133.8,
+  "tax": 14.72,
+  "total": 148.52
+}

@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1019",
+  "issue_date": "2026-04-19",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "28.496.242.4-714.218",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Kertas A4",
+      "quantity": 8,
+      "unit_price": 463.77,
+      "amount": 3710.16
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 2,
+      "unit_price": 328.85,
+      "amount": 657.7
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 10,
+      "unit_price": 286.4,
+      "amount": 2864
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 1,
+      "unit_price": 187.27,
+      "amount": 187.27
+    }
+  ],
+  "subtotal": 7419.13,
+  "tax": 816.1,
+  "total": 8235.23
+}

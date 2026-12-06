@@ -1,0 +1,14 @@
+FAKTUR / INVOICE
+No: INV/2026/1006
+Tanggal: 2026-05-02
+Penjual: PT Sinar Jaya Abadi  NPWP: 85.588.880.3-404.668
+Pembeli: PT Agen Otomatis
+Mata uang: USD
+
+  Audit keamanan         5 x       356.33 =      1781.65
+  Server bulanan         7 x       215.23 =      1506.61
+  Biaya pengiriman       7 x       405.87 =      2841.09
+
+Subtotal: 6129.35
+PPN 11%: 674.23
+TOTAL: 6803.58

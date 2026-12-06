@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1007",
+  "issue_date": "2026-02-05",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "17.016.110.1-873.363",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Server bulanan",
+      "quantity": 9,
+      "unit_price": 292.58,
+      "amount": 2633.22
+    }
+  ],
+  "subtotal": 2633.22,
+  "tax": 289.65,
+  "total": 2922.87
+}

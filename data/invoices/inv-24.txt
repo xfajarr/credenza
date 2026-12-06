@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1024
+Tanggal: 2026-12-06
+Penjual: PT Nusantara Cloud  NPWP: 17.467.178.1-014.557
+Pembeli: Hedera Foods Indonesia
+Mata uang: USD
+
+  Pelatihan tim          5 x        60.38 =       301.90
+  Biaya pengiriman       3 x       465.72 =      1397.16
+  Pelatihan tim          4 x       486.10 =      1944.40
+  Server bulanan         9 x        98.26 =       884.34
+
+Subtotal: 4527.80
+PPN 11%: 498.06
+TOTAL: 5025.86

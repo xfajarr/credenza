@@ -1,0 +1,14 @@
+FAKTUR / INVOICE
+No: INV/2026/1008
+Tanggal: 2026-05-03
+Penjual: CV Mitra Digital  NPWP: 47.168.481.6-195.735
+Pembeli: PT Agen Otomatis
+Mata uang: SGD
+
+  Jasa konsultasi        5 x        12.51 =        62.55
+  Desain logo            1 x       186.89 =       186.89
+  Audit keamanan         2 x       383.08 =       766.16
+
+Subtotal: 1015.60
+PPN 11%: 111.72
+TOTAL: 1127.32

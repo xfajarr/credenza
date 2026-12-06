@@ -1,0 +1,31 @@
+{
+  "invoice_number": "INV/2026/1016",
+  "issue_date": "2026-12-20",
+  "seller_name": "PT Kopi Kenangan Logistik",
+  "seller_tax_id": "45.832.404.4-113.220",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Lisensi software",
+      "quantity": 5,
+      "unit_price": 262.75,
+      "amount": 1313.75
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 2,
+      "unit_price": 488.11,
+      "amount": 976.22
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 5,
+      "unit_price": 152.96,
+      "amount": 764.8
+    }
+  ],
+  "subtotal": 3054.77,
+  "tax": 336.02,
+  "total": 3390.79
+}

@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1022
+Tanggal: 2026-01-02
+Penjual: PT Kopi Kenangan Logistik  NPWP: 00.531.497.4-884.274
+Pembeli: PT Credenza Labs
+Mata uang: USD
+
+  Lisensi software       3 x       424.58 =      1273.74
+  Server bulanan         9 x       463.57 =      4172.13
+  Biaya pengiriman       3 x       352.15 =      1056.45
+  Audit keamanan         1 x        26.44 =        26.44
+
+Subtotal: 6528.76
+PPN 11%: 718.16
+TOTAL: 7246.92

@@ -1,0 +1,13 @@
+FAKTUR / INVOICE
+No: INV/2026/1027
+Tanggal: 2026-02-24
+Penjual: CV Mitra Digital  NPWP: 12.587.510.4-809.126
+Pembeli: Hedera Foods Indonesia
+Mata uang: USD
+
+  Audit keamanan         6 x       211.02 =      1266.12
+  Server bulanan         7 x       415.74 =      2910.18
+
+Subtotal: 4176.30
+PPN 11%: 459.39
+TOTAL: 4635.69

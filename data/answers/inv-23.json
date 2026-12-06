@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1023",
+  "issue_date": "2026-06-07",
+  "seller_name": "PT Garuda Data Solusi",
+  "seller_tax_id": "35.899.172.4-074.972",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Desain logo",
+      "quantity": 2,
+      "unit_price": 50.61,
+      "amount": 101.22
+    }
+  ],
+  "subtotal": 101.22,
+  "tax": 11.13,
+  "total": 112.35
+}

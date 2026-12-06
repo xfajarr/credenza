@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1017",
+  "issue_date": "2026-11-13",
+  "seller_name": "CV Batik Nusantara",
+  "seller_tax_id": "72.987.565.8-788.212",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Pelatihan tim",
+      "quantity": 3,
+      "unit_price": 477.2,
+      "amount": 1431.6
+    }
+  ],
+  "subtotal": 1431.6,
+  "tax": 157.48,
+  "total": 1589.08
+}

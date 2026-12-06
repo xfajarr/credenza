@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1025
+Tanggal: 2026-05-18
+Penjual: PT Sinar Jaya Abadi  NPWP: 40.237.385.7-318.243
+Pembeli: PT Credenza Labs
+Mata uang: SGD
+
+  Desain logo            3 x        44.60 =       133.80
+
+Subtotal: 133.80
+PPN 11%: 14.72
+TOTAL: 148.52

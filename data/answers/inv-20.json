@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1020",
+  "issue_date": "2026-05-18",
+  "seller_name": "CV Batik Nusantara",
+  "seller_tax_id": "43.274.224.0-401.794",
+  "buyer_name": "CV Toko Maju",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 6,
+      "unit_price": 457.96,
+      "amount": 2747.76
+    },
+    {
+      "description": "Kertas A4",
+      "quantity": 2,
+      "unit_price": 348.82,
+      "amount": 697.64
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 8,
+      "unit_price": 287.7,
+      "amount": 2301.6
+    },
+    {
+      "description": "Kertas A4",
+      "quantity": 6,
+      "unit_price": 303.54,
+      "amount": 1821.24
+    }
+  ],
+  "subtotal": 7568.24,
+  "tax": 832.51,
+  "total": 8400.75
+}

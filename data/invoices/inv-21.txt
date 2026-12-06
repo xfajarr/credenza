@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1021
+Tanggal: 2026-07-06
+Penjual: PT Sinar Jaya Abadi  NPWP: 91.648.603.1-558.425
+Pembeli: PT Credenza Labs
+Mata uang: IDR
+
+  Pelatihan tim          6 x    700000.00 =   4200000.00
+  Desain logo            8 x    850000.00 =   6800000.00
+  Desain logo           10 x   1050000.00 =  10500000.00
+  Audit keamanan         7 x   1500000.00 =  10500000.00
+
+Subtotal: 32000000.00
+PPN 11%: 3520000.00
+TOTAL: 35520000.00

@@ -1,0 +1,13 @@
+FAKTUR / INVOICE
+No: INV/2026/1028
+Tanggal: 2026-10-16
+Penjual: PT Garuda Data Solusi  NPWP: 40.477.969.9-173.993
+Pembeli: Hedera Foods Indonesia
+Mata uang: IDR
+
+  Audit keamanan        10 x    100000.00 =   1000000.00
+  Biaya pengiriman       1 x    900000.00 =    900000.00
+
+Subtotal: 1900000.00
+PPN 11%: 209000.00
+TOTAL: 2109000.00

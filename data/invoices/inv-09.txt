@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1009
+Tanggal: 2026-05-06
+Penjual: PT Kopi Kenangan Logistik  NPWP: 12.542.441.6-780.887
+Pembeli: PT Agen Otomatis
+Mata uang: SGD
+
+  Server bulanan         1 x       276.14 =       276.14
+
+Subtotal: 276.14
+PPN 11%: 30.38
+TOTAL: 306.52

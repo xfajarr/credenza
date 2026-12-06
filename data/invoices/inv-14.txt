@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1014
+Tanggal: 2026-10-14
+Penjual: PT Garuda Data Solusi  NPWP: 87.803.972.8-444.067
+Pembeli: Hedera Foods Indonesia
+Mata uang: USD
+
+  Biaya pengiriman       9 x       327.03 =      2943.27
+  Biaya pengiriman      10 x       257.23 =      2572.30
+  Server bulanan         2 x        34.13 =        68.26
+  Jasa konsultasi        4 x       203.68 =       814.72
+
+Subtotal: 6398.55
+PPN 11%: 703.84
+TOTAL: 7102.39

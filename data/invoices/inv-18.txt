@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1018
+Tanggal: 2026-11-22
+Penjual: PT Nusantara Cloud  NPWP: 98.539.087.7-854.576
+Pembeli: CV Toko Maju
+Mata uang: SGD
+
+  Jasa konsultasi        2 x       281.59 =       563.18
+  Audit keamanan         5 x       109.23 =       546.15
+  Audit keamanan         9 x       394.32 =      3548.88
+  Jasa konsultasi        1 x        95.26 =        95.26
+
+Subtotal: 4753.47
+PPN 11%: 522.88
+TOTAL: 5276.35

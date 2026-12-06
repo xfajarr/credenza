@@ -1,0 +1,14 @@
+FAKTUR / INVOICE
+No: INV/2026/1003
+Tanggal: 2026-04-28
+Penjual: CV Batik Nusantara  NPWP: 50.955.108.6-476.831
+Pembeli: Hedera Foods Indonesia
+Mata uang: IDR
+
+  Audit keamanan         6 x   1950000.00 =  11700000.00
+  Lisensi software       5 x   1050000.00 =   5250000.00
+  Desain logo            1 x    850000.00 =    850000.00
+
+Subtotal: 17800000.00
+PPN 11%: 1958000.00
+TOTAL: 19758000.00

@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1015
+Tanggal: 2026-05-09
+Penjual: PT Garuda Data Solusi  NPWP: 99.632.315.7-930.973
+Pembeli: CV Toko Maju
+Mata uang: SGD
+
+  Pelatihan tim          9 x        68.94 =       620.46
+  Server bulanan         6 x       446.45 =      2678.70
+  Biaya pengiriman       1 x       470.24 =       470.24
+  Jasa konsultasi        9 x       347.71 =      3129.39
+
+Subtotal: 6898.79
+PPN 11%: 758.87
+TOTAL: 7657.66

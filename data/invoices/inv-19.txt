@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1019
+Tanggal: 2026-04-19
+Penjual: PT Sinar Jaya Abadi  NPWP: 28.496.242.4-714.218
+Pembeli: PT Agen Otomatis
+Mata uang: SGD
+
+  Kertas A4              8 x       463.77 =      3710.16
+  Server bulanan         2 x       328.85 =       657.70
+  Biaya pengiriman      10 x       286.40 =      2864.00
+  Biaya pengiriman       1 x       187.27 =       187.27
+
+Subtotal: 7419.13
+PPN 11%: 816.10
+TOTAL: 8235.23

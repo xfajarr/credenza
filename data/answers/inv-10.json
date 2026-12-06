@@ -1,0 +1,19 @@
+{
+  "invoice_number": "INV/2026/1010",
+  "issue_date": "2026-04-19",
+  "seller_name": "PT Nusantara Cloud",
+  "seller_tax_id": "98.606.901.6-092.656",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 10,
+      "unit_price": 322.4,
+      "amount": 3224
+    }
+  ],
+  "subtotal": 3224,
+  "tax": 354.64,
+  "total": 3578.64
+}

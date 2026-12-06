@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1021",
+  "issue_date": "2026-07-06",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "91.648.603.1-558.425",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "IDR",
+  "line_items": [
+    {
+      "description": "Pelatihan tim",
+      "quantity": 6,
+      "unit_price": 700000,
+      "amount": 4200000
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 8,
+      "unit_price": 850000,
+      "amount": 6800000
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 10,
+      "unit_price": 1050000,
+      "amount": 10500000
+    },
+    {
+      "description": "Audit keamanan",
+      "quantity": 7,
+      "unit_price": 1500000,
+      "amount": 10500000
+    }
+  ],
+  "subtotal": 32000000,
+  "tax": 3520000,
+  "total": 35520000
+}

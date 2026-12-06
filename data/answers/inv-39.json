@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1039",
+  "issue_date": "2026-10-23",
+  "seller_name": "PT Garuda Data Solusi",
+  "seller_tax_id": "14.796.862.0-430.153",
+  "buyer_name": "PT Credenza Labs",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Lisensi software",
+      "quantity": 4,
+      "unit_price": 478.97,
+      "amount": 1915.88
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 3,
+      "unit_price": 345.9,
+      "amount": 1037.7
+    },
+    {
+      "description": "Pelatihan tim",
+      "quantity": 4,
+      "unit_price": 170.72,
+      "amount": 682.88
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 8,
+      "unit_price": 350.65,
+      "amount": 2805.2
+    }
+  ],
+  "subtotal": 6441.66,
+  "tax": 708.58,
+  "total": 7150.24
+}

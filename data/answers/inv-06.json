@@ -1,0 +1,31 @@
+{
+  "invoice_number": "INV/2026/1006",
+  "issue_date": "2026-05-02",
+  "seller_name": "PT Sinar Jaya Abadi",
+  "seller_tax_id": "85.588.880.3-404.668",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Audit keamanan",
+      "quantity": 5,
+      "unit_price": 356.33,
+      "amount": 1781.65
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 7,
+      "unit_price": 215.23,
+      "amount": 1506.61
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 7,
+      "unit_price": 405.87,
+      "amount": 2841.09
+    }
+  ],
+  "subtotal": 6129.35,
+  "tax": 674.23,
+  "total": 6803.58
+}

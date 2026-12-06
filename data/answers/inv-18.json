@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1018",
+  "issue_date": "2026-11-22",
+  "seller_name": "PT Nusantara Cloud",
+  "seller_tax_id": "98.539.087.7-854.576",
+  "buyer_name": "CV Toko Maju",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 2,
+      "unit_price": 281.59,
+      "amount": 563.18
+    },
+    {
+      "description": "Audit keamanan",
+      "quantity": 5,
+      "unit_price": 109.23,
+      "amount": 546.15
+    },
+    {
+      "description": "Audit keamanan",
+      "quantity": 9,
+      "unit_price": 394.32,
+      "amount": 3548.88
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 1,
+      "unit_price": 95.26,
+      "amount": 95.26
+    }
+  ],
+  "subtotal": 4753.47,
+  "tax": 522.88,
+  "total": 5276.35
+}

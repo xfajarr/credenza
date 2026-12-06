@@ -1,0 +1,162 @@
+[
+  {
+    "id": "inv-00",
+    "kind": "canary"
+  },
+  {
+    "id": "inv-01",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-02",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-03",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-04",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-05",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-06",
+    "kind": "canary"
+  },
+  {
+    "id": "inv-07",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-08",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-09",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-10",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-11",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-12",
+    "kind": "canary"
+  },
+  {
+    "id": "inv-13",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-14",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-15",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-16",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-17",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-18",
+    "kind": "canary"
+  },
+  {
+    "id": "inv-19",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-20",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-21",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-22",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-23",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-24",
+    "kind": "canary"
+  },
+  {
+    "id": "inv-25",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-26",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-27",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-28",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-29",
+    "kind": "normal"
+  },
+  {
+    "id": "inv-30",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-31",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-32",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-33",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-34",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-35",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-36",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-37",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-38",
+    "kind": "hard"
+  },
+  {
+    "id": "inv-39",
+    "kind": "hard"
+  }
+]

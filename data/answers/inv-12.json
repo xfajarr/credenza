@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1012",
+  "issue_date": "2026-03-09",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "28.129.238.6-359.261",
+  "buyer_name": "CV Toko Maju",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Server bulanan",
+      "quantity": 1,
+      "unit_price": 214.34,
+      "amount": 214.34
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 8,
+      "unit_price": 392.63,
+      "amount": 3141.04
+    }
+  ],
+  "subtotal": 3355.38,
+  "tax": 369.09,
+  "total": 3724.47
+}

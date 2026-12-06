@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1011
+Tanggal: 2026-09-21
+Penjual: PT Garuda Data Solusi  NPWP: 91.919.183.2-035.933
+Pembeli: Hedera Foods Indonesia
+Mata uang: IDR
+
+  Desain logo            7 x   1500000.00 =  10500000.00
+
+Subtotal: 10500000.00
+PPN 11%: 1155000.00
+TOTAL: 11655000.00

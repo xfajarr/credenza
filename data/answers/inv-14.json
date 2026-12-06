@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1014",
+  "issue_date": "2026-10-14",
+  "seller_name": "PT Garuda Data Solusi",
+  "seller_tax_id": "87.803.972.8-444.067",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 9,
+      "unit_price": 327.03,
+      "amount": 2943.27
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 10,
+      "unit_price": 257.23,
+      "amount": 2572.3
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 2,
+      "unit_price": 34.13,
+      "amount": 68.26
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 4,
+      "unit_price": 203.68,
+      "amount": 814.72
+    }
+  ],
+  "subtotal": 6398.55,
+  "tax": 703.84,
+  "total": 7102.39
+}

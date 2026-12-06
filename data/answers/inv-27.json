@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1027",
+  "issue_date": "2026-02-24",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "12.587.510.4-809.126",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Audit keamanan",
+      "quantity": 6,
+      "unit_price": 211.02,
+      "amount": 1266.12
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 7,
+      "unit_price": 415.74,
+      "amount": 2910.18
+    }
+  ],
+  "subtotal": 4176.3,
+  "tax": 459.39,
+  "total": 4635.69
+}

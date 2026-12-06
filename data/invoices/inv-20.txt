@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1020
+Tanggal: 2026-05-18
+Penjual: CV Batik Nusantara  NPWP: 43.274.224.0-401.794
+Pembeli: CV Toko Maju
+Mata uang: USD
+
+  Jasa konsultasi        6 x       457.96 =      2747.76
+  Kertas A4              2 x       348.82 =       697.64
+  Desain logo            8 x       287.70 =      2301.60
+  Kertas A4              6 x       303.54 =      1821.24
+
+Subtotal: 7568.24
+PPN 11%: 832.51
+TOTAL: 8400.75

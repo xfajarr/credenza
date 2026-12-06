@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1005
+Tanggal: 2026-01-07
+Penjual: CV Mitra Digital  NPWP: 42.720.130.8-080.717
+Pembeli: Hedera Foods Indonesia
+Mata uang: USD
+
+  Lisensi software       8 x       479.68 =      3837.44
+
+Subtotal: 3837.44
+PPN 11%: 422.12
+TOTAL: 4259.56

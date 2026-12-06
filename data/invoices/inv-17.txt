@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1017
+Tanggal: 2026-11-13
+Penjual: CV Batik Nusantara  NPWP: 72.987.565.8-788.212
+Pembeli: PT Credenza Labs
+Mata uang: SGD
+
+  Pelatihan tim          3 x       477.20 =      1431.60
+
+Subtotal: 1431.60
+PPN 11%: 157.48
+TOTAL: 1589.08

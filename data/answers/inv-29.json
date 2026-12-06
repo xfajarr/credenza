@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1029",
+  "issue_date": "2026-03-26",
+  "seller_name": "PT Garuda Data Solusi",
+  "seller_tax_id": "85.986.970.8-513.867",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "IDR",
+  "line_items": [
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 7,
+      "unit_price": 2350000,
+      "amount": 16450000
+    },
+    {
+      "description": "Pelatihan tim",
+      "quantity": 5,
+      "unit_price": 450000,
+      "amount": 2250000
+    },
+    {
+      "description": "Kertas A4",
+      "quantity": 9,
+      "unit_price": 2300000,
+      "amount": 20700000
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 9,
+      "unit_price": 1400000,
+      "amount": 12600000
+    }
+  ],
+  "subtotal": 52000000,
+  "tax": 5720000,
+  "total": 57720000
+}

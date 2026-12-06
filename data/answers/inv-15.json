@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1015",
+  "issue_date": "2026-05-09",
+  "seller_name": "PT Garuda Data Solusi",
+  "seller_tax_id": "99.632.315.7-930.973",
+  "buyer_name": "CV Toko Maju",
+  "currency": "SGD",
+  "line_items": [
+    {
+      "description": "Pelatihan tim",
+      "quantity": 9,
+      "unit_price": 68.94,
+      "amount": 620.46
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 6,
+      "unit_price": 446.45,
+      "amount": 2678.7
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 1,
+      "unit_price": 470.24,
+      "amount": 470.24
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 9,
+      "unit_price": 347.71,
+      "amount": 3129.39
+    }
+  ],
+  "subtotal": 6898.79,
+  "tax": 758.87,
+  "total": 7657.66
+}

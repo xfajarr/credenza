@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1033",
+  "issue_date": "2026-03-25",
+  "seller_name": "CV Batik Nusantara",
+  "seller_tax_id": "23.750.970.1-500.402",
+  "buyer_name": "PT Agen Otomatis",
+  "currency": "IDR",
+  "line_items": [
+    {
+      "description": "Audit keamanan",
+      "quantity": 5,
+      "unit_price": 500000,
+      "amount": 2500000
+    },
+    {
+      "description": "Lisensi software",
+      "quantity": 4,
+      "unit_price": 2450000,
+      "amount": 9800000
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 10,
+      "unit_price": 1450000,
+      "amount": 14500000
+    },
+    {
+      "description": "Kertas A4",
+      "quantity": 3,
+      "unit_price": 900000,
+      "amount": 2700000
+    }
+  ],
+  "subtotal": 29500000,
+  "tax": 3245000,
+  "total": 32745000
+}

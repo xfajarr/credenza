@@ -1,0 +1,13 @@
+FAKTUR / INVOICE
+No: INV/2026/1012
+Tanggal: 2026-03-09
+Penjual: CV Mitra Digital  NPWP: 28.129.238.6-359.261
+Pembeli: CV Toko Maju
+Mata uang: USD
+
+  Server bulanan         1 x       214.34 =       214.34
+  Biaya pengiriman       8 x       392.63 =      3141.04
+
+Subtotal: 3355.38
+PPN 11%: 369.09
+TOTAL: 3724.47

@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1023
+Tanggal: 2026-06-07
+Penjual: PT Garuda Data Solusi  NPWP: 35.899.172.4-074.972
+Pembeli: PT Agen Otomatis
+Mata uang: SGD
+
+  Desain logo            2 x        50.61 =       101.22
+
+Subtotal: 101.22
+PPN 11%: 11.13
+TOTAL: 112.35

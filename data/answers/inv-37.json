@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1037",
+  "issue_date": "2026-09-01",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "37.177.574.6-402.838",
+  "buyer_name": "CV Toko Maju",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Desain logo",
+      "quantity": 1,
+      "unit_price": 481.61,
+      "amount": 481.61
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 5,
+      "unit_price": 125.73,
+      "amount": 628.65
+    },
+    {
+      "description": "Kertas A4",
+      "quantity": 2,
+      "unit_price": 324.95,
+      "amount": 649.9
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 2,
+      "unit_price": 252.32,
+      "amount": 504.64
+    }
+  ],
+  "subtotal": 2264.8,
+  "tax": 249.13,
+  "total": 2513.93
+}

@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1024",
+  "issue_date": "2026-12-06",
+  "seller_name": "PT Nusantara Cloud",
+  "seller_tax_id": "17.467.178.1-014.557",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Pelatihan tim",
+      "quantity": 5,
+      "unit_price": 60.38,
+      "amount": 301.9
+    },
+    {
+      "description": "Biaya pengiriman",
+      "quantity": 3,
+      "unit_price": 465.72,
+      "amount": 1397.16
+    },
+    {
+      "description": "Pelatihan tim",
+      "quantity": 4,
+      "unit_price": 486.1,
+      "amount": 1944.4
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 9,
+      "unit_price": 98.26,
+      "amount": 884.34
+    }
+  ],
+  "subtotal": 4527.8,
+  "tax": 498.06,
+  "total": 5025.86
+}

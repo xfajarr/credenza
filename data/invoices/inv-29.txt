@@ -1,0 +1,15 @@
+FAKTUR / INVOICE
+No: INV/2026/1029
+Tanggal: 2026-03-26
+Penjual: PT Garuda Data Solusi  NPWP: 85.986.970.8-513.867
+Pembeli: Hedera Foods Indonesia
+Mata uang: IDR
+
+  Jasa konsultasi        7 x   2350000.00 =  16450000.00
+  Pelatihan tim          5 x    450000.00 =   2250000.00
+  Kertas A4              9 x   2300000.00 =  20700000.00
+  Desain logo            9 x   1400000.00 =  12600000.00
+
+Subtotal: 52000000.00
+PPN 11%: 5720000.00
+TOTAL: 57720000.00

@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1030",
+  "issue_date": "2026-04-07",
+  "seller_name": "CV Mitra Digital",
+  "seller_tax_id": "31.025.801.1-152.422",
+  "buyer_name": "CV Toko Maju",
+  "currency": "IDR",
+  "line_items": [
+    {
+      "description": "Lisensi software",
+      "quantity": 10,
+      "unit_price": 1600000,
+      "amount": 16000000
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 8,
+      "unit_price": 550000,
+      "amount": 4400000
+    }
+  ],
+  "subtotal": 20400000,
+  "tax": 2244000,
+  "total": 22644000
+}

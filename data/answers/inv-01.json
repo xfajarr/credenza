@@ -1,0 +1,25 @@
+{
+  "invoice_number": "INV/2026/1001",
+  "issue_date": "2026-07-19",
+  "seller_name": "CV Batik Nusantara",
+  "seller_tax_id": "88.284.918.2-040.192",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "IDR",
+  "line_items": [
+    {
+      "description": "Server bulanan",
+      "quantity": 6,
+      "unit_price": 1950000,
+      "amount": 11700000
+    },
+    {
+      "description": "Desain logo",
+      "quantity": 6,
+      "unit_price": 50000,
+      "amount": 300000
+    }
+  ],
+  "subtotal": 12000000,
+  "tax": 1320000,
+  "total": 13320000
+}

@@ -1,0 +1,37 @@
+{
+  "invoice_number": "INV/2026/1035",
+  "issue_date": "2026-09-18",
+  "seller_name": "PT Kopi Kenangan Logistik",
+  "seller_tax_id": "77.634.150.3-115.189",
+  "buyer_name": "Hedera Foods Indonesia",
+  "currency": "USD",
+  "line_items": [
+    {
+      "description": "Kertas A4",
+      "quantity": 8,
+      "unit_price": 368.27,
+      "amount": 2946.16
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 1,
+      "unit_price": 77.85,
+      "amount": 77.85
+    },
+    {
+      "description": "Server bulanan",
+      "quantity": 7,
+      "unit_price": 52.7,
+      "amount": 368.9
+    },
+    {
+      "description": "Jasa konsultasi",
+      "quantity": 2,
+      "unit_price": 502.94,
+      "amount": 1005.88
+    }
+  ],
+  "subtotal": 4398.79,
+  "tax": 483.87,
+  "total": 4882.66
+}

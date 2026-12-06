@@ -1,0 +1,14 @@
+FAKTUR / INVOICE
+No: INV/2026/1002
+Tanggal: 2026-03-23
+Penjual: CV Mitra Digital  NPWP: 40.013.594.3-364.074
+Pembeli: CV Toko Maju
+Mata uang: USD
+
+  Desain logo            6 x       413.46 =      2480.76
+  Server bulanan         7 x        54.41 =       380.87
+  Biaya pengiriman       1 x       460.04 =       460.04
+
+Subtotal: 3321.67
+PPN 11%: 365.38
+TOTAL: 3687.05

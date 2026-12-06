@@ -1,0 +1,14 @@
+FAKTUR / INVOICE
+No: INV/2026/1000
+Tanggal: 2026-12-20
+Penjual: CV Batik Nusantara  NPWP: 32.188.842.8-079.813
+Pembeli: PT Agen Otomatis
+Mata uang: USD
+
+  Kertas A4             10 x       359.36 =      3593.60
+  Lisensi software       7 x       270.56 =      1893.92
+  Server bulanan         1 x       123.16 =       123.16
+
+Subtotal: 5610.68
+PPN 11%: 617.17
+TOTAL: 6227.85

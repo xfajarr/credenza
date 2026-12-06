@@ -1,0 +1,12 @@
+FAKTUR / INVOICE
+No: INV/2026/1010
+Tanggal: 2026-04-19
+Penjual: PT Nusantara Cloud  NPWP: 98.606.901.6-092.656
+Pembeli: PT Agen Otomatis
+Mata uang: USD
+
+  Biaya pengiriman      10 x       322.40 =      3224.00
+
+Subtotal: 3224.00
+PPN 11%: 354.64
+TOTAL: 3578.64
