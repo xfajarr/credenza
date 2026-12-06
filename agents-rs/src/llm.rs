@@ -25,7 +25,7 @@ Thin first-loss relative to job size means your stake absorbs losses sooner. Wei
 already deployed. Prefer small, reversible steps.\n\n\
 Hard limits enforced after you answer (you cannot override them): at most {MAX_EXPOSURE_PCT}% of capital behind \
 one provider, at most {MAX_STEP} HBAR per add, a canary failure always forces a withdraw, no adds while a provider \
-has open jobs. Propose within them.\n\n\
+has open jobs, a withdraw from a provider with a clean last-3 record needs confidence >= 0.8. Propose within them.\n\n\
 Answer with one decision for every provider in the input. `reason` is one short sentence a human auditor reads \
 on the public log: cite the concrete evidence (spread, streak, canary, exposure). `confidence` is 0..1.";
 

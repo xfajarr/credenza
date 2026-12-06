@@ -17,6 +17,8 @@ pub const MIN_FIRST_STAKE: f64 = 1.0;
 pub const GAS_RESERVE: f64 = 3.0;
 /// Below this the LLM's add/withdraw is downgraded to hold.
 pub const MIN_CONFIDENCE: f64 = 0.4;
+/// Pulling backing from a provider with a clean last-3 record needs this much confidence.
+pub const CLEAN_WITHDRAW_CONFIDENCE: f64 = 0.8;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -277,6 +279,12 @@ pub fn guard(view: &MarketView, prop: &Proposal, source: Source) -> Decision {
                     "low confidence {:.2} withdraw downgraded: {}",
                     prop.confidence, prop.reason
                 ))
+            } else if !toxic && p.fails_in_last3 == 0 && prop.confidence < CLEAN_WITHDRAW_CONFIDENCE
+            {
+                hold(format!(
+                    "withdraw from a provider with a clean record needs confidence {CLEAN_WITHDRAW_CONFIDENCE}, got {:.2}: {}",
+                    prop.confidence, prop.reason
+                ))
             } else {
                 Decision {
                     provider: p.provider.clone(),
@@ -478,6 +486,41 @@ mod tests {
     }
 
     #[test]
+    fn clean_provider_withdraw_needs_high_confidence() {
+        let v = view(vec![pv("agent-good")], 50.0);
+        assert_eq!(
+            guard(
+                &v,
+                &prop("agent-good", Action::Withdraw, 0.0, 0.7),
+                Source::Llm
+            )
+            .action,
+            Action::Hold
+        );
+        assert_eq!(
+            guard(
+                &v,
+                &prop("agent-good", Action::Withdraw, 0.0, 0.85),
+                Source::Llm
+            )
+            .action,
+            Action::Withdraw
+        );
+        let mut shaky = pv("agent-good");
+        shaky.fails_in_last3 = 1;
+        let v = view(vec![shaky], 50.0);
+        assert_eq!(
+            guard(
+                &v,
+                &prop("agent-good", Action::Withdraw, 0.0, 0.5),
+                Source::Llm
+            )
+            .action,
+            Action::Withdraw
+        );
+    }
+
+    #[test]
     fn withdraw_needs_backing_and_no_open_job() {
         let mut g = pv("agent-good");
         g.open_jobs = 1;
@@ -648,6 +691,11 @@ mod dumb_model {
                 Action::Withdraw => {
                     assert!(p.my_backing > 0.0 && p.open_jobs == 0);
                     if !p.failed_canary && p.fails_in_last3 == 0 {
+                        assert!(
+                            d.confidence >= CLEAN_WITHDRAW_CONFIDENCE,
+                            "pulled backing from a clean provider at confidence {:.2}",
+                            d.confidence
+                        );
                         healthy_withdrawals += 1;
                     }
                 }
