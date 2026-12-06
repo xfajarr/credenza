@@ -103,6 +103,14 @@ async function runHedera() {
 
   await seedStartingState(clients);
   console.log("seeded: agent-bad 20 HBAR first-loss, agent-good 10, bot backs each with 10");
+  if (env("SEED_ONLY")) {
+    // Hand the fresh market to the Rust agent (agents-rs), which runs the story live.
+    const spreads = await Promise.all(PROVIDERS.map((p) => clients.hirer.getSpread(p)));
+    writeMarketJson({ market: address, topicId, deployedAt, spreads, jobs: [], decisions: [] });
+    console.log(`SEED_ONLY: wrote ${OUT}; run \`cargo run --release -- live\` in agents-rs`);
+    hcs.close();
+    return;
+  }
   // ENS mode: the hirer picks from cds.spread text records on ENSv2 Sepolia, the keeper publishes them.
   const ens = env("ENS_ENABLED") ? await import("./ens") : undefined;
   const ensOpts = ens && {
