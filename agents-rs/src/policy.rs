@@ -748,8 +748,16 @@ pub struct Economics {
 pub fn economics(p: &ProviderView, job: f64) -> Economics {
     let jobs = p.history.len() as f64;
     let fails = p.history.iter().filter(|h| h.starts_with("fail")).count() as f64;
-    let est_fail_prob = if p.failed_canary { 0.9 } else { (fails + 1.0) / (jobs + 2.0) };
-    let stake = if p.my_backing > 0.0 { p.my_backing } else { 1.0 };
+    let est_fail_prob = if p.failed_canary {
+        0.9
+    } else {
+        (fails + 1.0) / (jobs + 2.0)
+    };
+    let stake = if p.my_backing > 0.0 {
+        p.my_backing
+    } else {
+        1.0
+    };
     let total = (p.total_backing - p.my_backing).max(0.0) + stake;
     let share = stake / total;
     let premium_per_pass = job * p.spread_bps as f64 / 10_000.0 * share;
