@@ -6,3 +6,6 @@
 - 2026-12-06: Native HBAR for escrow/stake/premium (no token). Hedera EVM msg.value is in tinybars (1e8/HBAR): never hardcode `ether` amounts in contracts; Settlement.MIN_BOND is a constructor arg.
 - 2026-12-06: Premium is credited to filling underwriters' capital immediately at job creation. Claims: provider first-loss stake first, then underwriters pro-rata to fill.
 - 2026-12-06: Dispute resolution = owner arbiter re-runs locked test suite (SP1 later). Wrong runner bond goes to disputer.
+
+- web: ABIs copied into `web/src/abi/` (not imported from `agents/`) so Vercel can build with Root Directory = `web`. Re-copy when ABIs change.
+- web: mock data mirrors contract event shapes so wiring live reads is a drop-in swap.
