@@ -10,6 +10,8 @@ export type Decision = BotDecision & {
   by?: "llm" | "rule" | "guardrail";
   model?: string;
   inputs?: string;
+  /** what the if/else rule engine would have done, e.g. "add 5.00", "hold", "withdraw" */
+  rule?: string;
 };
 
 // Live reads of CredenzaMarket on Hedera testnet, without a client library: every view

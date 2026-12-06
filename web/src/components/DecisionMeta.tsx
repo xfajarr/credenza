@@ -4,7 +4,7 @@
 // the HBAR moved, and the evidence it saw (expandable). All fields are optional for old messages.
 import type { Decision } from "../data/hedera";
 
-type D = Partial<Pick<Decision, "by" | "model" | "confidence" | "amount" | "inputs">> & { action: string };
+type D = Partial<Pick<Decision, "by" | "model" | "confidence" | "amount" | "inputs" | "rule">> & { action: string };
 
 // display names for model ids served by the underwriter
 const MODEL_NAME: Record<string, string> = { "berryken-main": "qwen 3.8" };
@@ -18,7 +18,15 @@ const TITLE = {
 
 export default function DecisionMeta({ d }: { d: D }) {
   const hasAmount = d.amount !== undefined && (d.action === "add" || d.action === "withdraw");
-  if (!d.by && d.confidence === undefined && !hasAmount && !d.inputs) return null;
+  // the counterfactual: only worth showing when the rule engine would have done something else
+  const ruleDiffers = (() => {
+    if (!d.rule) return false;
+    const [ra, rAmt] = d.rule.trim().split(/\s+/);
+    if (ra !== d.action) return true;
+    if (rAmt !== undefined && d.amount !== undefined) return Math.abs(Number(rAmt) - d.amount) > 0.005;
+    return false;
+  })();
+  if (!d.by && d.confidence === undefined && !hasAmount && !d.inputs && !ruleDiffers) return null;
   return (
     <span className="dmeta">
       {d.by && (
@@ -29,6 +37,7 @@ export default function DecisionMeta({ d }: { d: D }) {
       )}
       {d.confidence !== undefined && <span className="conf" title="model confidence">{Math.round(d.confidence * 100)}%</span>}
       {hasAmount && <span className="amt">{d.action === "withdraw" ? "−" : "+"}{d.amount!.toFixed(2)} HBAR</span>}
+      {ruleDiffers && <span className="rulediff" title="What the if/else rule engine would have done">rules would: {d.rule}</span>}
       {d.inputs && (
         <details className="inputs">
           <summary>inputs</summary>
