@@ -1,6 +1,7 @@
 "use client";
 
 import { ENS_APP, useEns } from "../data/ens";
+import { Ens, Lock } from "./icons";
 
 const RESOLVER = "0x67a68903f7969FeFe5088EA83464b8afbdD9085c";
 
@@ -9,7 +10,7 @@ export default function EnsPanel() {
   const registered = ens.agents?.some((a) => a.address || a.spread);
   return (
     <section>
-      <h2>ENSv2 · Sepolia</h2>
+      <h2><Ens /> ENSv2 · Sepolia</h2>
       {!ens.agents ? (
         <p className="muted">Resolving…</p>
       ) : !registered ? (
@@ -34,7 +35,7 @@ export default function EnsPanel() {
         </table>
       )}
       <div className="eac">
-        <b>🔒 Enhanced Access Control</b>
+        <b><Lock /> Enhanced Access Control</b>
         <p>
           The keeper key can write <code>cds.spread</code> and nothing else. Role, payment, agent-context and addr stay
           owner-only, so a compromised keeper cannot redirect payments or rewrite identity.

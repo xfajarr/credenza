@@ -8,6 +8,7 @@ import { MODE, useLiveMarket, type LiveState } from "../data/source";
 import EnsPanel from "./EnsPanel";
 import { ENS_APP, ensName } from "../data/ens";
 import FactoryView, { C } from "./Scene";
+import * as I from "./icons";
 import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };
@@ -29,11 +30,11 @@ export default function App() {
   const sorted = [...(spreads ?? [])].sort((a, b) => a.bps - b.bps || a.provider.localeCompare(b.provider));
 
   const [tab, setTab] = useState<Tab | null>("agents");
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "agents", label: "Agents" },
-    { id: "jobs", label: `Jobs${jobs?.length ? ` · ${jobs.length}` : ""}` },
-    { id: "hcs", label: "Bot log" },
-    { id: "ens", label: "ENS" },
+  const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
+    { id: "agents", label: "Agents", icon: <I.Agent /> },
+    { id: "jobs", label: `Jobs${jobs?.length ? ` · ${jobs.length}` : ""}`, icon: <I.Job /> },
+    { id: "hcs", label: "Bot log", icon: <I.HcsLog /> },
+    { id: "ens", label: "ENS", icon: <I.Ens /> },
   ];
 
   return (
@@ -42,7 +43,7 @@ export default function App() {
 
       <header className="topbar">
         <div className="brand">
-          <span className="logo">◢</span> Credenza <span className="dim">Agent CDS</span>
+          <I.Logo className="logo" /> <span className="word">Credenza</span> <span className="dim">Glass Core Exchange</span>
         </div>
         <div className="controls">
           {isLive ? (
@@ -71,6 +72,7 @@ export default function App() {
               <div className="hero-name">
                 {s.provider} {i === 0 && <span className="pick">hired next</span>}
               </div>
+              <div className="hero-label">spread</div>
               <div className="hero-num">{(s.bps / 100).toFixed(2)}%</div>
               <div className="hero-sub">
                 {d ? (
@@ -87,17 +89,18 @@ export default function App() {
       <nav className="dock">
         {tabs.map((t) => (
           <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(tab === t.id ? null : t.id)}>
-            {t.label}
+            {t.icon}
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>
 
       {tab && (
         <aside className="panel">
-          <button className="close" onClick={() => setTab(null)} aria-label="Close panel">×</button>
+          <button className="close" onClick={() => setTab(null)} aria-label="Close panel"><I.Close /></button>
           {tab === "agents" && (
             <section>
-              <h2>Agents · price of cover</h2>
+              <h2><I.Spread /> Agents · price of cover</h2>
               <SpreadTable spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />
               <p className="muted small">
                 spread = 3% − first-loss discount (0.05% per HBAR, max 2%) + 4% per failure in the last 3 jobs + 5% if
@@ -107,7 +110,7 @@ export default function App() {
           )}
           {tab === "jobs" && (
             <section>
-              <h2>Jobs</h2>
+              <h2><I.Job /> Jobs</h2>
               {loading ? <p className="muted">Loading…</p> : !jobs?.length && <p className="muted">No jobs yet.</p>}
               <ul className="feed">
                 {jobs?.map((j) => <JobRow key={j.id} job={j} live={isLive} />)}
@@ -116,7 +119,7 @@ export default function App() {
           )}
           {tab === "hcs" && (
             <section>
-              <h2>Underwriter bot · Hedera HCS</h2>
+              <h2><I.HcsLog /> Underwriter bot · Hedera HCS</h2>
               {loading ? <p className="muted">Loading…</p> : !decisions?.length && <p className="muted">No decisions yet.</p>}
               <ul className="feed">
                 {decisions?.map((d) => (

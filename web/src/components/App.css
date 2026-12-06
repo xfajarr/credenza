@@ -76,3 +76,39 @@ code { color: var(--violet); }
 .eac b { color: var(--violet); }
 .eac p { margin: 6px 0 0; color: #c9cdea; }
 .hero-ens { font-size: 12px; margin-left: 8px; font-weight: 500; }
+/* ---- HUD identity: Oxanium display, Barlow UI, Plex Mono numbers ---- */
+main.hud { font-family: var(--font-ui), sans-serif; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 24px; letter-spacing: .06em; text-transform: uppercase; }
+.brand .logo { width: 30px; height: 30px; color: var(--cyan); filter: drop-shadow(0 0 8px #62dbff88); }
+.brand .dim { font-family: var(--font-ui); font-size: 12px; letter-spacing: .2em; color: var(--violet); font-weight: 600; }
+h2 { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-weight: 600; letter-spacing: .14em; color: var(--cyan); }
+h2 svg { width: 16px; height: 16px; }
+.hero-name { font-family: var(--font-display); letter-spacing: .04em; }
+.hero-label { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--dim); margin-top: 4px; }
+.hero-num, .price, td, .delta, code, .controls .small { font-family: var(--font-mono), monospace; font-variant-numeric: tabular-nums; }
+.hero-num { font-weight: 500; letter-spacing: -.02em; }
+.badge, .status, .action, .pick, .tag, th { font-family: var(--font-ui); }
+.tag { font-family: var(--font-display); }
+/* square-cut HUD frames with registration corners */
+.hud .hero-card, .panel, .dock { border-radius: 4px; box-shadow: inset 0 1px #F0F4FF12; }
+.hud .hero-card::before, .panel::before, .hud .hero-card::after, .panel::after { content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; border: solid var(--cyan); }
+.hud .hero-card.risky::before, .hud .hero-card.risky::after { border-color: var(--coral); }
+.hud .hero-card::before, .panel::before { inset: -1px auto auto -1px; border-width: 2px 0 0 2px; }
+.hud .hero-card::after, .panel::after { inset: auto -1px -1px auto; border-width: 0 2px 2px 0; }
+.hud .hero-card.safe { border-left: 2px solid var(--cyan); }
+.hud .hero-card.risky { border-left: 2px solid var(--coral); }
+.panel { background: #161c38ee; }
+.panel h2 { padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line); background-image: repeating-linear-gradient(0deg, #F0F4FF08 0 1px, transparent 1px 4px); }
+.dock { border-radius: 6px; }
+.dock button { display: flex; align-items: center; gap: 8px; border-radius: 4px; font-family: var(--font-ui); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; }
+.dock button svg { width: 18px; height: 18px; }
+.hud .hero-card { position: relative; }
+.panel .close { display: flex; }
+.panel .close svg { width: 18px; height: 18px; }
+.eac b { display: flex; align-items: center; gap: 6px; }
+.eac b svg { width: 16px; height: 16px; }
+.panel :focus-visible, .dock :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+/* faint scanlines over the viewport */
+main.hud::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 10; background: repeating-linear-gradient(0deg, #00000022 0 1px, transparent 1px 3px); }
+.panel { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #3b4580 transparent; }
+
