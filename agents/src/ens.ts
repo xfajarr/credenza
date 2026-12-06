@@ -23,18 +23,19 @@ import { publicClient as hederaClient } from "./market/hedera";
 // ENS v1 deployment on Sepolia (verified on-chain: all have code).
 const CONTROLLER = "0xfb3cE5D01e0f33f41DbB39035dB9745962F1f968";
 const RESOLVER = "0xE99638b40E4Fff0129D56f03b55b6bbC4BBE49b5";
-const NAME_WRAPPER = "0x0635513f179D50A207757E05759CbD106d7dFcE8";
 
 const controllerAbi = parseAbi([
   "function rentPrice(string name, uint256 duration) view returns ((uint256 base, uint256 premium))",
   "function available(string name) view returns (bool)",
-  "function makeCommitment(string name, address owner, uint256 duration, bytes32 secret, address resolver, bytes[] data, bool reverseRecord, uint16 ownerControlledFuses) pure returns (bytes32)",
+  // 2025 controller: Registration struct (label, owner, duration, secret, resolver, data, reverseRecord, referrer)
+  "function makeCommitment((string label, address owner, uint256 duration, bytes32 secret, address resolver, bytes[] data, uint8 reverseRecord, bytes32 referrer) r) pure returns (bytes32)",
   "function commit(bytes32 commitment)",
-  "function register(string name, address owner, uint256 duration, bytes32 secret, address resolver, bytes[] data, bool reverseRecord, uint16 ownerControlledFuses) payable",
+  "function register((string label, address owner, uint256 duration, bytes32 secret, address resolver, bytes[] data, uint8 reverseRecord, bytes32 referrer) r) payable",
 ]);
-const wrapperAbi = parseAbi([
-  "function setSubnodeRecord(bytes32 parentNode, string label, address owner, address resolver, uint64 ttl, uint32 fuses, uint64 expiry) returns (bytes32)",
-  "function getData(uint256 id) view returns (address owner, uint32 fuses, uint64 expiry)",
+const REGISTRY = "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e";
+const registryAbi = parseAbi([
+  "function setSubnodeRecord(bytes32 node, bytes32 label, address owner, address resolver, uint64 ttl)",
+  "function owner(bytes32 node) view returns (address)",
 ]);
 const resolverAbi = parseAbi([
   "function setText(bytes32 node, string key, string value)",
@@ -75,7 +76,8 @@ async function register() {
     return console.log(`${name}.eth not available (already ours?), skipping`);
   const duration = 365n * 24n * 3600n;
   const secret = hex(Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex"));
-  const args = [name, account.address, duration, secret, RESOLVER, [], false, 0] as const;
+  const reg = { label: name, owner: account.address, duration, secret, resolver: RESOLVER, data: [] as Hex[], reverseRecord: 0, referrer: ("0x" + "0".repeat(64)) as Hex };
+  const args = [reg] as const;
   const commitment = await pub.readContract({ address: CONTROLLER, abi: controllerAbi, functionName: "makeCommitment", args });
   await pub.waitForTransactionReceipt({ hash: await wallet.writeContract({ address: CONTROLLER, abi: controllerAbi, functionName: "commit", args: [commitment] }) });
   console.log("committed, waiting 65s for min commitment age");
@@ -92,7 +94,8 @@ async function subnames() {
   const m = market();
   const p = parent();
   const parentNode = namehash(p);
-  const [, , expiry] = await pub.readContract({ address: NAME_WRAPPER, abi: wrapperAbi, functionName: "getData", args: [BigInt(parentNode)] });
+  const regOwner = await pub.readContract({ address: REGISTRY, abi: registryAbi, functionName: "owner", args: [parentNode] });
+  if (regOwner.toLowerCase() !== account.address.toLowerCase()) throw new Error(`${p} registry owner is ${regOwner}, not us`);
   // parent records: where the market lives
   const parentData = [
     setText(parentNode, "description", "Credenza Agent CDS: price of failure protection = agent trust score"),
@@ -104,8 +107,8 @@ async function subnames() {
   for (const actor of Object.keys(m.actors)) {
     const node = namehash(`${actor}.${p}`);
     const hash = await wallet.writeContract({
-      address: NAME_WRAPPER, abi: wrapperAbi, functionName: "setSubnodeRecord",
-      args: [parentNode, actor, account.address, RESOLVER, 0n, 0, expiry],
+      address: REGISTRY, abi: registryAbi, functionName: "setSubnodeRecord",
+      args: [parentNode, labelhash(actor), account.address, RESOLVER, 0n],
     });
     await pub.waitForTransactionReceipt({ hash });
     const role = PROVIDERS.includes(actor as any) ? "provider" : actor === "bot" ? "underwriter" : "hirer";
