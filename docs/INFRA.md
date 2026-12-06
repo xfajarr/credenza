@@ -12,6 +12,7 @@ Dashboard: **https://credenza.goon4.site** (fallback https://d3qjwu4xtd4l1s.clou
 | DNS | Spaceship (goon4.site): CNAME `credenza` → CloudFront, CNAME `_7d0c…credenza` → ACM validation |
 
 ## Deploy
+- **CI is currently blocked**: GitHub Actions refuses to start (xfajarr account billing lock). Use `./scripts/deploy-web.sh`.
 - CI: `.github/workflows/deploy-web.yml` on push to `main` touching `web/**` or `shared/**`. Repo secrets `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`, vars `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`.
 - Manual (keys in local `.env`):
   ```bash
