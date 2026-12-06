@@ -106,7 +106,7 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 export async function loadConfig(): Promise<MarketConfig> {
-  return getJson<MarketConfig>(`/market.json?t=${Date.now()}`);
+  return getJson<MarketConfig>(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/market.json?t=${Date.now()}`);
 }
 
 export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
