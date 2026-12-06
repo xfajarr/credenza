@@ -23,6 +23,8 @@ export interface MarketConfig {
   topicId: string;
   actors: Record<string, string>;
   updatedAt?: string;
+  /** Unix seconds of the deploy; HCS decisions older than this belong to earlier runs. */
+  deployedAt?: number;
 }
 
 export interface LiveData {
@@ -117,7 +119,7 @@ export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
       `${MIRROR}/contracts/${cfg.market}/results/logs?order=desc&limit=100`,
     ),
     getJson<{ messages: { sequence_number: number; message: string }[] }>(
-      `${MIRROR}/topics/${cfg.topicId}/messages?order=desc&limit=25`,
+      `${MIRROR}/topics/${cfg.topicId}/messages?order=desc&limit=25${cfg.deployedAt ? `&timestamp=gte:${cfg.deployedAt}` : ""}`,
     ),
   ]);
   const count = Number(BigInt(countHex));

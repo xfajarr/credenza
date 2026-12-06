@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeJob, decodeMessages, decodeSpread, jobTxHashes } from "./hedera";
-import { applyPoll, initialLive } from "./source";
+import { applyPoll, forConfig, initialLive } from "./source";
 
 const w = (v: bigint | number) => BigInt(v).toString(16).padStart(64, "0");
 const addr = (a: string) => a.replace(/^0x/, "").toLowerCase().padStart(64, "0");
@@ -69,5 +69,14 @@ describe("polling", () => {
     expect(s.data).toBe(good.data);
     expect(s.stale).toBe(true);
     expect(s.updatedAt).toBe(1);
+  });
+
+  it("starts clean when market.json points at a new market, so no delta spans two contracts", () => {
+    const cfg = (market: string) => ({ market, topicId: "0.0.1", actors: {} });
+    const old = applyPoll(applyPoll(forConfig(initialLive, cfg("0xold")), data(1200, 800), 1), data(1200, 800), 2);
+    const s = applyPoll(forConfig(old, cfg("0xnew")), data(200, 250), 3);
+    expect(s.config?.market).toBe("0xnew");
+    expect(s.delta).toEqual({});
+    expect(forConfig(old, cfg("0xold"))).toBe(old);
   });
 });

@@ -27,6 +27,11 @@ export function applyPoll(prev: LiveState, result: LiveData | Error, now: number
   return { ...prev, data: result, delta, stale: false, error: undefined, updatedAt: now };
 }
 
+/** The state to poll on top of: the same market keeps its state, a new one starts clean. */
+export function forConfig(prev: LiveState, cfg: MarketConfig): LiveState {
+  return prev.config?.market === cfg.market ? prev : { ...initialLive, config: cfg };
+}
+
 export function useLiveMarket(enabled: boolean): LiveState {
   const [state, setState] = useState<LiveState>(initialLive);
   useEffect(() => {
@@ -39,7 +44,7 @@ export function useLiveMarket(enabled: boolean): LiveState {
       try {
         const cfg: MarketConfig = await loadConfig();
         const data = await fetchLive(cfg);
-        if (!cancelled) setState((s) => applyPoll(s.config?.market === cfg.market ? s : { ...s, config: cfg }, data, Date.now()));
+        if (!cancelled) setState((s) => applyPoll(forConfig(s, cfg), data, Date.now()));
       } catch (err) {
         if (!cancelled) setState((s) => applyPoll(s, err instanceof Error ? err : new Error(String(err)), Date.now()));
       }

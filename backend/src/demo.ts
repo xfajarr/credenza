@@ -71,13 +71,23 @@ async function deploy(): Promise<Hex> {
   return receipt.contractAddress;
 }
 
+function writeMarketJson(fields: Record<string, unknown>) {
+  mkdirSync(resolve(OUT, ".."), { recursive: true });
+  const body = { network: "hedera-testnet", updatedAt: new Date().toISOString(), actors: names(), ...fields };
+  writeFileSync(OUT, JSON.stringify(body, null, 2) + "\n");
+}
+
 async function runHedera() {
   const previous = env("MARKET_ADDRESS") as Hex | undefined;
   if (previous) await reclaim(previous).catch((e) => console.log(`reclaim skipped: ${e.message}`));
 
+  const topicId = requireEnv("HCS_TOPIC_ID");
   const address = await deploy();
   upsertEnv("MARKET_ADDRESS", address);
   console.log(`CredenzaMarket ${address} ${HASHSCAN}/contract/${address}`);
+  // Point an open dashboard at the new market now, so it follows the run live.
+  const deployedAt = Math.floor(Date.now() / 1000);
+  writeMarketJson({ market: address, topicId, deployedAt });
 
   const opts = { address, names: names() };
   const clients: StoryClients = {
@@ -89,7 +99,6 @@ async function runHedera() {
   };
 
   const { client: hcs } = operatorClient();
-  const topicId = requireEnv("HCS_TOPIC_ID");
   const logger = new HcsDecisionLogger(hcs, topicId);
 
   await seedStartingState(clients);
@@ -101,25 +110,7 @@ async function runHedera() {
     clients.hirer.listJobs(),
     Promise.all(PROVIDERS.map((p) => clients.hirer.getSpread(p))),
   ]);
-  mkdirSync(resolve(OUT, ".."), { recursive: true });
-  writeFileSync(
-    OUT,
-    JSON.stringify(
-      {
-        network: "hedera-testnet",
-        market: address,
-        topicId,
-        updatedAt: new Date().toISOString(),
-        actors: names(),
-        spreads,
-        jobs,
-        decisions: logger.sent,
-        trace,
-      },
-      null,
-      2,
-    ) + "\n",
-  );
+  writeMarketJson({ market: address, topicId, deployedAt, spreads, jobs, decisions: logger.sent, trace });
   console.log(`wrote ${OUT}`);
   hcs.close();
 }
