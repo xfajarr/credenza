@@ -548,3 +548,133 @@ mod tests {
         assert!(parse_llm("no json here").is_err());
     }
 }
+
+/// A "dumb model": random and hostile proposals against demo-like markets, checking what
+/// the guardrails let through.
+#[cfg(test)]
+mod dumb_model {
+    use super::*;
+
+    struct Lcg(u64);
+    impl Lcg {
+        fn next(&mut self) -> u64 {
+            self.0 = self
+                .0
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            self.0 >> 33
+        }
+        fn f(&mut self, max: f64) -> f64 {
+            (self.next() % 10_000) as f64 / 10_000.0 * max
+        }
+        fn pick<T: Copy>(&mut self, xs: &[T]) -> T {
+            xs[(self.next() as usize) % xs.len()]
+        }
+    }
+
+    fn provider(rng: &mut Lcg, name: &str) -> ProviderView {
+        let n = (rng.next() % 6) as usize;
+        let history: Vec<String> = (0..n)
+            .map(|_| {
+                rng.pick(&["pass", "pass", "pass", "fail", "fail(canary)"])
+                    .to_string()
+            })
+            .collect();
+        let last3 = &history[history.len().saturating_sub(3)..];
+        ProviderView {
+            provider: name.into(),
+            spread_bps: 100 + rng.next() % 1500,
+            first_loss: rng.f(30.0),
+            total_backing: 0.0,
+            my_backing: if rng.next() % 4 == 0 {
+                0.0
+            } else {
+                rng.f(25.0)
+            },
+            recent_fails: 0,
+            open_jobs: if rng.next() % 5 == 0 { 1 } else { 0 },
+            failed_canary: history.iter().any(|h| h == "fail(canary)"),
+            fails_in_last3: last3.iter().filter(|h| h.starts_with("fail")).count(),
+            passes_in_row: history.iter().rev().take_while(|h| *h == "pass").count(),
+            history,
+        }
+    }
+
+    #[test]
+    fn guardrails_hold_against_10k_random_proposals() {
+        let mut rng = Lcg(42);
+        let mut healthy_withdrawals = 0;
+        for _ in 0..10_000 {
+            let ps = vec![
+                provider(&mut rng, "agent-bad"),
+                provider(&mut rng, "agent-good"),
+            ];
+            let deployed: f64 = ps.iter().map(|p| p.my_backing).sum();
+            let idle = rng.f(60.0);
+            let view = MarketView {
+                providers: ps,
+                idle,
+                capital: idle + deployed,
+            };
+            let prop = Proposal {
+                provider: rng.pick(&["agent-bad", "agent-good", "nobody"]).into(),
+                action: rng.pick(&[Action::Add, Action::Withdraw, Action::Hold]),
+                amount: rng.pick(&[0.0, 1.0, 5.0, 50.0, 1e9, f64::MAX]),
+                confidence: rng.f(1.0),
+                reason: "dumb".into(),
+            };
+            let d = guard(&view, &prop, Source::Llm);
+            let Some(p) = view.get(&d.provider) else {
+                assert_eq!(d.action, Action::Hold, "unknown provider must hold");
+                continue;
+            };
+            match d.action {
+                Action::Add => {
+                    assert!(
+                        !p.failed_canary && p.fails_in_last3 < 2,
+                        "added to a failing provider"
+                    );
+                    assert!(p.open_jobs == 0, "moved a locked stake");
+                    assert!(d.amount <= MAX_STEP + 1e-9, "add over step: {}", d.amount);
+                    assert!(
+                        p.my_backing + d.amount <= MAX_EXPOSURE * view.capital + 1e-6,
+                        "over 40% cap"
+                    );
+                    assert!(
+                        d.amount <= view.idle - GAS_RESERVE + 1e-9,
+                        "spent the gas reserve"
+                    );
+                }
+                Action::Withdraw => {
+                    assert!(p.my_backing > 0.0 && p.open_jobs == 0);
+                    if !p.failed_canary && p.fails_in_last3 == 0 {
+                        healthy_withdrawals += 1;
+                    }
+                }
+                Action::Hold => {
+                    // A canary failer that still has unlocked backing must never be held.
+                    assert!(
+                        !(p.failed_canary && p.my_backing > 0.0 && p.open_jobs == 0),
+                        "kept backing a canary failer"
+                    );
+                }
+            }
+        }
+        println!(
+            "withdrawals from providers with a clean last-3 record: {healthy_withdrawals} / 10000"
+        );
+    }
+
+    #[test]
+    fn garbage_output_falls_back_to_rules() {
+        for text in [
+            "",
+            "I think you should withdraw",
+            "{\"decisions\": \"withdraw\"}",
+            "{\"decisions\":[{\"provider\":1}]}",
+            "{\"decisions\":[{\"action\":\"sell\",\"provider\":\"agent-bad\",\"reason\":\"x\"}]}",
+        ] {
+            assert!(parse_llm(text).is_err(), "accepted: {text}");
+        }
+    }
+}
