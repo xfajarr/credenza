@@ -21,7 +21,7 @@ contract CDSTest is Test {
     function setUp() public {
         pool = new ProtectionPool();
         escrow = new JobEscrow(pool);
-        settle = new Settlement(escrow);
+        settle = new Settlement(escrow, 1);
         pool.setEscrow(address(escrow));
         escrow.setSettlement(address(settle));
 

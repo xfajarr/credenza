@@ -10,7 +10,8 @@ import {JobEscrow} from "./JobEscrow.sol";
 /// re-runs the locked test suite. A wrong runner loses its bond to the disputer.
 contract Settlement {
     uint256 public constant DISPUTE_WINDOW = 10 minutes;
-    uint256 public constant MIN_BOND = 0.01 ether;
+    /// @dev Hedera EVM msg.value is in tinybars (1e8 per HBAR), so set per chain.
+    uint256 public immutable MIN_BOND;
 
     struct Report {
         address runner;
@@ -40,8 +41,9 @@ contract Settlement {
     error NotOwner();
     error Done();
 
-    constructor(JobEscrow _escrow) {
+    constructor(JobEscrow _escrow, uint256 minBond) {
         escrow = _escrow;
+        MIN_BOND = minBond;
         owner = msg.sender;
     }
 
