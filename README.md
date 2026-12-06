@@ -57,6 +57,15 @@ The underwriter is `credenza-agent` (Rust, [`agents-rs/`](agents-rs/README.md)).
 
 `credenza-agent live` also drives the market so there is something to underwrite: the hirer posts invoice-extraction jobs from `data/invoices.json` (every fifth one is the prompt-injection canary), the chosen provider answers (agent-bad obeys the injection), and the runner tests the output and settles on-chain.
 
+**Why the model and not the if/else.** Each provider in the prompt carries `economics`, priced from the
+contract's own rules: a smoothed long-run failure rate, how many failures the provider's first-loss still
+absorbs, premium per pass and loss per fail at our stake, and expected value per job. The model sizes every
+add from those numbers (there is no default step). The old rule engine only counts a 3-pass streak, so it adds
+5 HBAR to a provider whose first-loss is drained, or one that just strung 3 passes after 4 failures. Every HCS
+decision carries `rule`, what the if/else would have done, so the public log shows each time the model
+overruled it. Benchmark ([`docs/BENCH.md`](docs/BENCH.md), 13 scenarios, 3 of them built to break the rules):
+`berryken-main` 100%, rules 85%, `z-ai/glm-5.3-flash` 52%.
+
 ## Run it
 
 ```bash

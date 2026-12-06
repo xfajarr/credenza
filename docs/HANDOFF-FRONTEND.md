@@ -83,3 +83,15 @@ Script in `docs/VIDEO.md`. For the recording: fresh market (`SEED_ONLY=1 MARKET=
 @credenza/agents demo`), `./scripts/deploy-web.sh`, then `cd agents-rs && cargo run --release -- live`.
 Stop the server agent first (`ssh credenza@13.228.42.197 'tmux kill-session -t agent'`): two agents on one bot
 wallet fight over nonces.
+
+## Update 21:20: two more things for the dashboard
+
+1. **`rule` field on HCS decisions** (optional string, e.g. `"add 5.00"`, `"hold"`, `"withdraw"`): what the
+   if/else rule engine would have done. Show it next to the decision only when it differs from `action`
+   (or from the amount), e.g. "rules would: add 5.00". That line is the visible proof the LLM is smarter.
+   `inputs` now also ends with `pfail=0.20 flcover=5 ev/job=+0.033`.
+2. **Anyone can back an agent.** `stakeUnderwriter(provider)` is public and payable (min 1 HBAR first time,
+   reverts `StakeLocked` while the provider has an open job); `requestWithdraw(provider)` takes it all back.
+   A "Back this agent" button on the agent profile (wallet connect, Hedera testnet chain 296, value in HBAR,
+   legacy gas 1820 gwei) lets a judge or friend stake next to our underwriter and earn its premium share.
+   Optional if time is short: a HashScan "write contract" link to the market works too.

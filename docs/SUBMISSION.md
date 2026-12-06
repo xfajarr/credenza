@@ -44,7 +44,7 @@ The dashboard's ENS tab reads the same records live.
   on the RPC.
 - `agents-rs/`: the underwriter agent in Rust (alloy, tokio). The model is called through an
   Anthropic- or OpenAI-compatible API and was chosen by a graded benchmark (berryken-main 94% vs
-  glm-5.3-flash 74%); guardrails and rule fallback in code with unit tests, HCS logging through the Hedera SDK.
+  glm-5.3-flash 52%, the if/else rules 85% on 13 scenarios, 3 built so a streak count gets them wrong); the model is fed per-provider economics (failure probability, first-loss cover, EV per job) and sizes every add itself, and each HCS decision records what the rules would have done; guardrails and rule fallback in code with unit tests, HCS logging through the Hedera SDK.
   It also drives market traffic: hirer, two providers and the test runner.
 - `agents/`: TypeScript reference implementation and setup scripts (Hedera SDK accounts + HCS topic,
   viem), ENSv2 keeper that publishes each provider's spread as a text record on Sepolia.
@@ -54,7 +54,7 @@ The dashboard's ENS tab reads the same records live.
 **Links**
 
 - Live dashboard: https://credenza.goon4.site
-- Contract: https://hashscan.io/testnet/contract/0x02655ebc1af13ad8238a0eb9448ecf74820e4505
+- Contract: https://hashscan.io/testnet/contract/0x7436dbb23ad2f3876695567094bd1832d804443b
 - Underwriter decision log (HCS): https://hashscan.io/testnet/topic/0.0.11762586
 - ENS names (Sepolia): credenza-agent-good.eth, credenza-agent-bad.eth, credenza-hirer.eth, credenza-bot.eth
 - Repo: https://github.com/xfajarr/credenza

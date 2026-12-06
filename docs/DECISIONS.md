@@ -23,3 +23,4 @@
 - 2026-12-06 20:30: No Claude API budget. The underwriter model is `berryken-main` (team-hosted, Anthropic-compatible proxy, `LLM_API=anthropic`), chosen over `z-ai/glm-5.3-flash` (TokenRouter) by `credenza-agent bench`: 94% vs 74% correct on 10 graded scenarios × 2 runs (docs/BENCH.md). Proxies get the decision schema in the prompt instead of `output_config`.
 
 - HashScan has no per-message route (`/topic/:id/message/:seq` is not in its router), so HCS decisions link to `/transaction/<consensus_timestamp>`, the message's own transaction.
+- 2026-12-06 21:20: The model gets per-provider `economics` (smoothed fail prob, first-loss cover, premium/loss at our stake, EV/job) and sizes adds itself; the rule engine stays only as fallback and as the `rule` counterfactual on every HCS decision. Bench adds 3 scenarios the streak rule gets wrong and scores the rules as baseline: berryken 40/40, rules 17/20, glm 21/40.
