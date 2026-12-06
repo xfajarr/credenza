@@ -2,6 +2,11 @@ import type { Job, MarketClient, Spread } from "@credenza/shared";
 
 /** Minimum time between job creation and its deadline. */
 export const MIN_DEADLINE_SECS = 300;
+/** Maximum time between job creation and its deadline: bounds how long a job locks stakes. */
+export const MAX_DEADLINE_SECS = 86_400;
+/** Underwriters per provider, and the smallest stake that joins the list (HBAR). */
+export const MAX_UNDERWRITERS = 20;
+export const MIN_UNDERWRITER_STAKE = 1;
 
 interface MockJob extends Job {
   outputHash?: string;
@@ -14,6 +19,8 @@ interface Pool {
   backing: Map<string, number>;
   /** Outcomes of the provider's runner-posted results, newest last (true = failed). */
   ring: boolean[];
+  /** Unsettled jobs; while any is open the provider's stakes are locked. */
+  openJobs: number;
 }
 
 export interface MockMarketOptions {
@@ -80,7 +87,7 @@ export class MockMarket {
   private pool(provider: string): Pool {
     let p = this.pools.get(provider);
     if (!p) {
-      p = { firstLoss: 0, backing: new Map(), ring: [] };
+      p = { firstLoss: 0, backing: new Map(), ring: [], openJobs: 0 };
       this.pools.set(provider, p);
     }
     return p;
@@ -105,7 +112,9 @@ export class MockMarket {
   private createJob(hirer: string, provider: string, amount: number, deadline: number, testHash: string): number {
     if (hirer === provider) throw new Error("a hirer cannot hire itself");
     if (deadline < this.now() + MIN_DEADLINE_SECS) throw new Error("deadline must be at least 5 minutes ahead");
+    if (deadline > this.now() + MAX_DEADLINE_SECS) throw new Error("deadline must be at most 1 day ahead");
     this.debit(hirer, amount);
+    this.pool(provider).openJobs += 1;
     const id = this.jobs.length;
     this.jobs.push({ id, hirer, provider, amount, deadline, testHash, status: "open", resultPosted: false, settled: false });
     return id;
@@ -135,11 +144,13 @@ export class MockMarket {
       if (this.now() <= j.deadline) throw new Error("job has no result and is not past its deadline");
       // Expired: refund only. The public status is left as it was; there is no "expired" status.
       j.settled = true;
+      this.pool(j.provider).openJobs -= 1;
       this.credit(j.hirer, j.amount);
       return;
     }
     j.settled = true;
     const pool = this.pool(j.provider);
+    pool.openJobs -= 1;
     const totalBacking = sum(pool.backing.values());
 
     if (j.status === "passed") {
@@ -167,14 +178,21 @@ export class MockMarket {
   }
 
   private stakeUnderwriter(actor: string, provider: string, amount: number) {
-    this.debit(actor, amount);
     const p = this.pool(provider);
+    if (p.openJobs > 0) throw new Error("stakes are locked while a job is open");
+    if (!p.backing.has(actor)) {
+      if (amount < MIN_UNDERWRITER_STAKE) throw new Error("underwriter stake below the minimum");
+      if (p.backing.size >= MAX_UNDERWRITERS) throw new Error("too many underwriters");
+    }
+    this.debit(actor, amount);
     p.backing.set(actor, (p.backing.get(actor) ?? 0) + amount);
   }
 
   private requestWithdraw(actor: string, provider: string) {
     const p = this.pool(provider);
+    if (p.openJobs > 0) throw new Error("stakes are locked while a job is open");
     const b = p.backing.get(actor) ?? 0;
+    if (!(b > 0)) throw new Error("nothing to withdraw");
     p.backing.delete(actor);
     this.credit(actor, b);
   }

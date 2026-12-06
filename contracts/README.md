@@ -3,11 +3,11 @@
 `src/CredenzaMarket.sol`: job escrow in native HBAR, provider first-loss stake, underwriter backing, runner-posted results, settlement and the on-chain spread.
 
 ```bash
-forge test                      # 21 tests: compensation, shortfall, caps, expiry, access, reentrancy, spread
+forge test                      # 29 tests: compensation, shortfall, caps, expiry, access, reentrancy, spread, stake locks
 PRIVATE_KEY=0x... forge script script/Deploy.s.sol --rpc-url hedera --broadcast   # HEDERA_TESTNET_RPC must be set
 ```
 
-The backend demo deploys a fresh market per run from `out/` (run `forge build` first, then regenerate `backend/src/market/abi.ts` if the contract changes).
+The backend demo deploys a fresh market per run from `out/` (run `forge build` first, then run `node backend/scripts/gen-abi.mjs` to regenerate `backend/src/market/abi.ts`).
 
 Hedera notes:
 - Chain 296, RPC https://testnet.hashio.io/api.

@@ -288,6 +288,109 @@ contract CredenzaMarketTest is Test {
         assertEq(bad.balance - before, 5 * UNIT);
     }
 
+    // --- review fixes: locked stakes, bounded underwriter list, bounded deadline ---
+
+    function test_failedResult_providerCannotWithdrawFirstLossBeforeSettle() public {
+        _stakeFirstLoss(bad, 20 * UNIT);
+        uint256 id = _runToResult(bad, 2 * UNIT, false);
+        vm.prank(bad);
+        vm.expectRevert(CredenzaMarket.StakeLocked.selector);
+        market.withdrawFirstLoss();
+
+        uint256 before = hirer.balance;
+        market.settle(id);
+        assertEq(hirer.balance - before, 4 * UNIT, "compensation still paid");
+    }
+
+    function test_openJob_underwriterCannotWithdrawUntilSettled() public {
+        _back(bad, 10 * UNIT);
+        uint256 id = _runToResult(bad, 2 * UNIT, false);
+        vm.prank(bot);
+        vm.expectRevert(CredenzaMarket.StakeLocked.selector);
+        market.requestWithdraw(bad);
+
+        market.settle(id);
+        vm.prank(bot);
+        market.requestWithdraw(bad);
+        assertEq(market.backingOf(bad, bot), 0);
+    }
+
+    function test_passedResult_noJustInTimeBacking() public {
+        _back(good, 10 * UNIT);
+        uint256 id = _runToResult(good, 4 * UNIT, true);
+        address attacker = makeAddr("attacker");
+        vm.deal(attacker, 10 * UNIT);
+        vm.prank(attacker);
+        vm.expectRevert(CredenzaMarket.StakeLocked.selector);
+        market.stakeUnderwriter{value: 5 * UNIT}(good);
+
+        assertEq(_spread(good), 300, "backed, no first-loss, no fails");
+        market.settle(id);
+        uint256 premium = (4 * UNIT * 300) / 10000;
+        assertEq(market.backingOf(good, bot), 10 * UNIT + premium, "the whole premium goes to the backer at hire time");
+    }
+
+    function test_expiredJob_unlocksStakes() public {
+        _stakeFirstLoss(bad, 5 * UNIT);
+        uint256 id = _job(bad, 1 * UNIT);
+        vm.warp(block.timestamp + 2 hours);
+        market.settle(id);
+        assertEq(market.openJobs(bad), 0);
+        vm.prank(bad);
+        market.withdrawFirstLoss();
+    }
+
+    function test_underwriter_minimumStake() public {
+        vm.prank(bot);
+        vm.expectRevert(CredenzaMarket.StakeTooSmall.selector);
+        market.stakeUnderwriter{value: UNIT - 1}(bad);
+    }
+
+    function test_underwriterList_capped_andWithdrawFreesSlot() public {
+        uint256 cap = market.MAX_UNDERWRITERS();
+        for (uint256 i = 0; i < cap; i++) {
+            address u = address(uint160(0x1000 + i));
+            vm.deal(u, UNIT);
+            vm.prank(u);
+            market.stakeUnderwriter{value: UNIT}(bad);
+        }
+        address late = makeAddr("late");
+        vm.deal(late, 2 * UNIT);
+        vm.prank(late);
+        vm.expectRevert(CredenzaMarket.TooManyUnderwriters.selector);
+        market.stakeUnderwriter{value: UNIT}(bad);
+
+        vm.prank(address(uint160(0x1000)));
+        market.requestWithdraw(bad);
+        assertEq(market.underwritersOf(bad).length, cap - 1);
+        vm.prank(late);
+        market.stakeUnderwriter{value: UNIT}(bad);
+        assertEq(market.underwritersOf(bad).length, cap);
+
+        // settle over a full list still pays out
+        uint256 id = _runToResult(bad, 2 * UNIT, false);
+        uint256 before = hirer.balance;
+        market.settle(id);
+        assertEq(hirer.balance - before, 4 * UNIT);
+    }
+
+    function test_createJob_rejectsFarDeadline() public {
+        vm.prank(hirer);
+        vm.expectRevert(CredenzaMarket.DeadlineTooFar.selector);
+        market.createJob{value: UNIT}(bad, uint64(block.timestamp + 2 days), TEST_HASH);
+    }
+
+    function test_postResult_rejectsSettledExpiredJob() public {
+        uint256 id = _job(bad, 1 * UNIT);
+        vm.prank(bad);
+        market.submitOutput(id, keccak256("o"));
+        vm.warp(block.timestamp + 2 hours);
+        market.settle(id);
+        vm.prank(runner);
+        vm.expectRevert(CredenzaMarket.WrongStatus.selector);
+        market.postResult(id, false);
+    }
+
     function test_reenteringHirerCannotSettleTwice() public {
         Reenterer r = new Reenterer(market);
         vm.deal(address(r), 10 * UNIT);

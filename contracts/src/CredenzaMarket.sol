@@ -34,6 +34,8 @@ contract CredenzaMarket {
     uint256 public constant FAIL_BPS = 400;
     uint256 public constant NO_BACKING_BPS = 500;
     uint64 public constant MIN_DEADLINE = 300; // seconds ahead of now
+    uint64 public constant MAX_DEADLINE = 1 days; // bounds how long a job can lock stakes
+    uint256 public constant MAX_UNDERWRITERS = 20; // bounds the loops in settle
 
     uint256 public immutable UNIT;
     address public immutable runner;
@@ -45,6 +47,10 @@ contract CredenzaMarket {
     mapping(address => mapping(address => uint256)) public backingOf;
     mapping(address => address[]) private _underwriters;
     mapping(address => mapping(address => bool)) private _listed;
+    /// Unsettled jobs per provider. While any is open, the provider's stakes are locked:
+    /// nobody can withdraw cover a pending result may need, or add backing to collect
+    /// a premium on a result that is already known.
+    mapping(address => uint256) public openJobs;
 
     // Last three runner-posted outcomes per provider: 0 = none, 1 = pass, 2 = fail.
     mapping(address => uint8[3]) private _outcomes;
@@ -61,6 +67,7 @@ contract CredenzaMarket {
     error NotProvider();
     error SelfHire();
     error DeadlineTooSoon();
+    error DeadlineTooFar();
     error ZeroAmount();
     error WrongStatus();
     error PastDeadline();
@@ -68,6 +75,9 @@ contract CredenzaMarket {
     error NotSettleable();
     error NothingToWithdraw();
     error TransferFailed();
+    error StakeLocked();
+    error StakeTooSmall();
+    error TooManyUnderwriters();
 
     constructor(uint256 unit, address runner_) {
         UNIT = unit;
@@ -78,7 +88,9 @@ contract CredenzaMarket {
         if (msg.value == 0) revert ZeroAmount();
         if (provider == msg.sender) revert SelfHire();
         if (deadline < block.timestamp + MIN_DEADLINE) revert DeadlineTooSoon();
+        if (deadline > block.timestamp + MAX_DEADLINE) revert DeadlineTooFar();
         id = _jobs.length;
+        openJobs[provider] += 1;
         _jobs.push(
             Job({
                 hirer: msg.sender,
@@ -107,19 +119,24 @@ contract CredenzaMarket {
     function postResult(uint256 id, bool passed) external {
         if (msg.sender != runner) revert NotRunner();
         Job storage j = _jobs[id];
-        if (j.status != Status.Submitted) revert WrongStatus();
+        if (j.settled || j.status != Status.Submitted) revert WrongStatus();
         j.status = passed ? Status.Passed : Status.Failed;
         _recordOutcome(j.provider, passed);
         emit ResultPosted(id, passed);
     }
 
-    /// @notice Settle a job. Anyone may call.
+    /// @notice Settle a job. Anyone may call: stakes are locked while it is open, so the
+    /// caller cannot change who pays or who earns.
     /// Passed: provider is paid, minus a premium to its underwriters.
     /// Failed (posted by the runner): hirer is refunded and compensated, capped at the stakes held.
     /// Expired without a result: hirer is refunded only.
     function settle(uint256 id) external {
         Job storage j = _jobs[id];
         if (j.settled) revert AlreadySettled();
+        if (j.status != Status.Passed && j.status != Status.Failed && block.timestamp <= j.deadline) {
+            revert NotSettleable();
+        }
+        openJobs[j.provider] -= 1;
 
         if (j.status == Status.Passed) {
             j.settled = true;
@@ -134,7 +151,6 @@ contract CredenzaMarket {
             emit Settled(id, refunded, 0);
             _send(j.hirer, refunded);
         } else {
-            if (block.timestamp <= j.deadline) revert NotSettleable();
             j.settled = true;
             emit Settled(id, j.amount, 0);
             _send(j.hirer, j.amount);
@@ -149,7 +165,10 @@ contract CredenzaMarket {
 
     function stakeUnderwriter(address provider) external payable {
         if (msg.value == 0) revert ZeroAmount();
+        if (openJobs[provider] > 0) revert StakeLocked();
         if (!_listed[provider][msg.sender]) {
+            if (msg.value < UNIT) revert StakeTooSmall();
+            if (_underwriters[provider].length >= MAX_UNDERWRITERS) revert TooManyUnderwriters();
             _listed[provider][msg.sender] = true;
             _underwriters[provider].push(msg.sender);
         }
@@ -158,18 +177,22 @@ contract CredenzaMarket {
         emit Staked(provider, msg.sender, msg.value, false);
     }
 
-    /// @notice Underwriter pulls all of its backing from a provider, immediately.
+    /// @notice Underwriter pulls all of its backing from a provider, once none of the
+    /// provider's jobs is open, and leaves its underwriter list.
     function requestWithdraw(address provider) external {
+        if (openJobs[provider] > 0) revert StakeLocked();
         uint256 amount = backingOf[provider][msg.sender];
         if (amount == 0) revert NothingToWithdraw();
         backingOf[provider][msg.sender] = 0;
         totalBackingOf[provider] -= amount;
+        _unlist(provider, msg.sender);
         emit WithdrawRequested(provider, msg.sender);
         _send(msg.sender, amount);
     }
 
-    /// @notice Provider pulls all of its first-loss stake.
+    /// @notice Provider pulls all of its first-loss stake, once none of its jobs is open.
     function withdrawFirstLoss() external {
+        if (openJobs[msg.sender] > 0) revert StakeLocked();
         uint256 amount = firstLossOf[msg.sender];
         if (amount == 0) revert NothingToWithdraw();
         firstLossOf[msg.sender] = 0;
@@ -200,6 +223,18 @@ contract CredenzaMarket {
         uint256 discount = (firstLoss / UNIT) * FIRST_LOSS_BPS_PER_UNIT;
         if (discount > MAX_FIRST_LOSS_DISCOUNT) discount = MAX_FIRST_LOSS_DISCOUNT;
         bps = BASE_BPS - discount + FAIL_BPS * recentFails + (backing == 0 ? NO_BACKING_BPS : 0);
+    }
+
+    function _unlist(address provider, address who) internal {
+        address[] storage uws = _underwriters[provider];
+        for (uint256 i = 0; i < uws.length; i++) {
+            if (uws[i] == who) {
+                uws[i] = uws[uws.length - 1];
+                uws.pop();
+                break;
+            }
+        }
+        _listed[provider][who] = false;
     }
 
     function _recordOutcome(address provider, bool passed) internal {

@@ -177,3 +177,26 @@ describe("spread", () => {
     expect((await c("hirer").getSpread("agent-bad")).bps).toBe(100);
   });
 });
+
+describe("stakes are locked while a job is open (same rule as CredenzaMarket)", () => {
+  it("refuses an underwriter withdrawal between a failed result and settle", async () => {
+    const { m, c, job } = setup();
+    await c("bot").stakeUnderwriter("agent-bad", 10);
+    const id = await job("agent-bad", 2, false);
+    await expect(c("bot").requestWithdraw("agent-bad")).rejects.toThrow(/locked/);
+    await c("runner").settle(id);
+    await c("bot").requestWithdraw("agent-bad");
+    expect(m.backingOf("agent-bad", "bot")).toBe(0);
+  });
+
+  it("refuses new backing once a result is known, so nobody collects a premium just in time", async () => {
+    const { c, job } = setup();
+    await job("agent-good", 4, true);
+    await expect(c("u2").stakeUnderwriter("agent-good", 5)).rejects.toThrow(/locked/);
+  });
+
+  it("refuses a new underwriter below the minimum stake", async () => {
+    const { c } = setup();
+    await expect(c("u2").stakeUnderwriter("agent-bad", 0.5)).rejects.toThrow(/minimum/);
+  });
+});

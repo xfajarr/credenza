@@ -91,3 +91,5 @@ Cut entirely: SP1, ENS (unless hosted demo is ready by 21:30), ERC-8004/8183, ma
 - Agents are deterministic scripts, not LLMs; agent-bad is told to obey injected instructions.
 - An expired job with no posted result is refunded only and never counts as a failure.
 - The underwriter market is a single bot, not open quotes.
+- While a provider has an unsettled job, its stakes are locked: first-loss and backing cannot be withdrawn and no new backing can be added. That keeps cover in place until a result settles and stops anyone from backing a job whose result is already known to collect its premium. Anyone can open a job to trigger that lock, so deadlines are capped at 1 day and a stuck job unlocks once the hirer settles it after its deadline.
+- An underwriter must stake at least 1 HBAR to join a provider's list, and the list holds at most 20 (a withdrawal frees a slot). A well-funded griefer could still fill the 20 slots.
