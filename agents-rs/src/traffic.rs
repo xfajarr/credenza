@@ -4,7 +4,7 @@ use alloy::primitives::B256;
 use anyhow::{Context, Result};
 use tracing::info;
 
-use crate::chain::{Market, Spread};
+use crate::chain::{Job, JobStatus, Market, Spread};
 use crate::config::HASHSCAN;
 use crate::invoices::{extract, output_hash, run_tests, test_hash, Invoice};
 
@@ -49,6 +49,41 @@ pub fn next_invoice(invoices: &[Invoice], job_count: u64) -> &Invoice {
         Some(c) if job_count % CANARY_EVERY == 1 => c,
         _ => normal[(job_count as usize) % normal.len()],
     }
+}
+
+/// Finishes jobs a previous tick left half-done (relay outage, crash): an unsettled job
+/// locks its provider's stakes, which would block the underwriter. Returns how many it moved.
+pub async fn resume(a: &Actors, jobs: &[Job], invoices: &[Invoice], now: u64) -> Result<usize> {
+    let mut moved = 0;
+    for j in jobs.iter().filter(|j| !j.closed) {
+        let Some(inv) = invoices.iter().find(|i| test_hash(i) == j.test_hash) else {
+            continue;
+        };
+        let degrade = j.provider == "agent-bad";
+        let out = extract(inv, degrade)?;
+        let expired = now > j.deadline;
+        let status = if j.status == JobStatus::Open && expired {
+            JobStatus::Open // past its deadline: settle refunds the hirer
+        } else if j.status == JobStatus::Open {
+            let provider = if degrade { &a.bad } else { &a.good };
+            provider.submit_output(j.id, output_hash(&out)).await?;
+            JobStatus::Submitted
+        } else {
+            j.status
+        };
+        if status == JobStatus::Submitted {
+            a.runner
+                .post_result(j.id, run_tests(&out, inv).passed)
+                .await?;
+        }
+        let tx = a.runner.settle(j.id).await?;
+        info!(
+            "  resumed job {} ({}) and settled it {HASHSCAN}/transaction/{tx}",
+            j.id, inv.id
+        );
+        moved += 1;
+    }
+    Ok(moved)
 }
 
 pub async fn run_round(

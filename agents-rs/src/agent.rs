@@ -267,8 +267,11 @@ impl Agent {
         for p in PROVIDERS {
             spreads.push(a.hirer.get_spread(p).await?);
         }
-        let count = a.hirer.list_jobs().await?.len() as u64;
-        traffic::run_round(a, &spreads, &self.invoices, count, now()).await?;
+        let jobs = a.hirer.list_jobs().await?;
+        if traffic::resume(a, &jobs, &self.invoices, now()).await? > 0 {
+            return Ok(()); // let the underwriter react to the finished job first
+        }
+        traffic::run_round(a, &spreads, &self.invoices, jobs.len() as u64, now()).await?;
         Ok(())
     }
 
