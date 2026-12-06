@@ -21,3 +21,5 @@
 - 2026-12-06 20:00: amrrobb's actor keys were not available; DEPLOYER (0.0.11761358) is the operator/runner and `setup` creates fresh hirer/agent-good/agent-bad/bot accounts. `SEED_ONLY=1 MARKET=hedera pnpm demo` deploys + seeds a market and leaves the story to `credenza-agent live`.
 - 2026-12-06 20:00: Traffic schedule in `credenza-agent live`: one job per tick, the canary is job 1, 6, 11… so the first canary lands on agent-bad (cheapest after seeding) within the first two ticks.
 - 2026-12-06 20:30: No Claude API budget. The underwriter model is `berryken-main` (team-hosted, Anthropic-compatible proxy, `LLM_API=anthropic`), chosen over `z-ai/glm-5.3-flash` (TokenRouter) by `credenza-agent bench`: 94% vs 74% correct on 10 graded scenarios × 2 runs (docs/BENCH.md). Proxies get the decision schema in the prompt instead of `output_config`.
+
+- HashScan has no per-message route (`/topic/:id/message/:seq` is not in its router), so HCS decisions link to `/transaction/<consensus_timestamp>`, the message's own transaction.

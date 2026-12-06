@@ -46,3 +46,9 @@ See docs/HANDOFF.md to continue on another machine.
 - [x] Fixes: per-tx nonces (alloy cached nonces broke every tx after a relay outage), relay retry, resume half-finished jobs.
 - [ ] Frontend wrap-up (docs/HANDOFF-FRONTEND.md), then record: fresh SEED_ONLY market, deploy-web, stop server agent, `credenza-agent live`.
 - [ ] ENS keeper against the new market (needs SEPOLIA_RPC_URL), if ENS stays in the submission.
+
+## Frontend 20:50 WIB
+- Done: story replay (`/?story=1`), characters walk and hand the parcel over, underwriter hauls backing home, calmer idles.
+- Done: agent cards with 3D avatars, ENSv2 mark, explainer in tooltip, hidden scrollbars.
+- Done (HANDOFF nice-to-have 1-4): decision badges by/model/confidence/amount/inputs, HashScan links, HCS limit=100, "how it decides" line. Deployed to credenza.goon4.site.
+- Next: badges appear once the Rust agent logs decisions with `by`; redeploy after every fresh market.
