@@ -232,3 +232,6 @@ button { color: #fff; }
 * { scrollbar-width: none !important; }
 *::-webkit-scrollbar { display: none !important; }
 .ahead { justify-content: flex-start; gap: 8px; padding-right: 30px; } .ahead .tipbox { left: -120px; right: auto; }
+.doing { white-space: nowrap; background: var(--ice); color: #fff; font: 600 12px var(--font-mono), monospace; padding: 5px 10px; border-radius: 6px; position: relative;
+  animation: panelIn .35s cubic-bezier(.34, 1.4, .64, 1); }
+.doing::after { content: ""; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--ice); }

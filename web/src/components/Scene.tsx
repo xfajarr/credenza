@@ -32,6 +32,8 @@ function Mover({ to, children, speed = 3 }: { to: V3; children: React.ReactNode;
   return <group ref={ref} position={to}>{children}</group>;
 }
 
+const WALK = 2.4;
+const LANE_Z = 2.2; // units per second
 /** Walks its children `dx` away from home: lerps x, turns to face the way it goes, hops while moving. */
 function Walker({ dx, children }: { dx: number; children: React.ReactNode }) {
   const ref = useRef<THREE.Group>(null);
@@ -40,17 +42,20 @@ function Walker({ dx, children }: { dx: number; children: React.ReactNode }) {
     const g = ref.current, b = body.current;
     if (!g || !b) return;
     const gap = dx - g.position.x;
-    g.position.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * 3.2);
+    g.position.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * WALK);
     const moving = Math.abs(gap) > 0.02;
-    const face = moving ? (gap > 0 ? 0.9 : -0.9) : 0;
+    // step onto the front walkway while travelling so nobody walks through the core
+    const zTarget = Math.abs(dx) > 0.01 || Math.abs(g.position.x) > 0.3 ? LANE_Z : 0;
+    g.position.z += (zTarget - g.position.z) * Math.min(1, dt * 5);
+    const face = moving ? (gap > 0 ? 0.5 : -0.5) : 0;
     b.rotation.y += (face - b.rotation.y) * Math.min(1, dt * 8);
-    b.position.y = moving ? Math.abs(Math.sin(clock.elapsedTime * 12)) * 0.18 : b.position.y * 0.8;
-    b.rotation.z = moving ? Math.sin(clock.elapsedTime * 12) * 0.06 : 0;
+    b.position.y = moving ? Math.abs(Math.sin(clock.elapsedTime * 9)) * 0.05 : b.position.y * 0.8;
+    b.rotation.z = moving ? 0 : 0;
   });
   return <group ref={ref}><group ref={body}>{children}</group></group>;
 }
 
-function Robot({ id, x, dx = 0, color, label, sub, children }: { id: string; x: number; dx?: number; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
+function Robot({ id, x, dx = 0, doing, color, label, sub, children }: { id: string; x: number; dx?: number; doing?: string; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
   const { onSelect, selected } = useContext(SelectCtx);
   const [hover, setHover] = useState(false);
   useEffect(() => { document.body.style.cursor = hover ? "pointer" : ""; }, [hover]);
@@ -78,6 +83,11 @@ function Robot({ id, x, dx = 0, color, label, sub, children }: { id: string; x: 
             {sub && <span>{sub}</span>}
           </div>
         </Html>
+        {doing && (
+          <Html position={[0, 4.35, 0]} center distanceFactor={11} zIndexRange={[6, 0]}>
+            <div className="doing" key={doing}>{doing}</div>
+          </Html>
+        )}
       </Walker>
     </group>
   );
@@ -164,27 +174,36 @@ function useBeats(spreads: Spread[], job?: Job) {
     setTimeout(() => setBeats((b) => (a in b ? { ...b, [a]: { gag, n: b[a as Actor].n + 1 } } : b)), delay);
   const walk = (a: string, dx: number, delay = 0) => setTimeout(() => setAway((w) => (a in w ? { ...w, [a]: dx } : w)), delay);
   const carry = (a: Actor | null, delay = 0) => setTimeout(() => setCarrier(a), delay);
+  const [doing, setDoing] = useState<Partial<Record<Actor, string>>>({});
+  const say = (a: string, text: string | undefined, delay = 0) => setTimeout(() => setDoing((d) => ({ ...d, [a]: text })), delay);
   const key = job ? `${job.id}:${job.status}` : "";
   const prevKey = useRef("");
+  const mounted = useRef(false);
+  useEffect(() => { const t = setTimeout(() => { mounted.current = true; }, 0); return () => clearTimeout(t); }, []);
   useEffect(() => {
-    if (!job || key === prevKey.current) return;
-    const first = prevKey.current === "";
+    if (key === prevKey.current) return;
+    // only skip the job that was already there when the page loaded
+    const first = prevKey.current === "" && !mounted.current;
     prevKey.current = key;
-    if (first) return;
+    mounted.current = true;
+    if (first || !job) return;
     const ax = X[job.provider] ?? 0;
     if (job.status === "open") {
       // recruiter carries the parcel over to the hired agent, hands it off, walks home
-      carry("hirer"); walk("hirer", ax - X.hirer - 1.6);
-      const t = Math.abs(ax - X.hirer - 1.6) / 3.2 * 1000 + 200;
+      carry("hirer"); walk("hirer", ax - X.hirer - 1.6); say("hirer", `delivering job #${job.id} →`);
+      const t = Math.abs(ax - X.hirer - 1.6) / WALK * 1000 + 200;
       fire("hirer", "throw", t); carry(job.provider as Actor, t + 150); fire(job.provider, "catch", t + 350);
-      walk("hirer", 0, t + 700);
+      walk("hirer", 0, t + 900); say("hirer", undefined, t + 300);
+      say(job.provider, `got job #${job.id} · working…`, t + 300);
     }
     if (job.status === "submitted") {
       // agent hauls the parcel to the glass core, shoves it in, walks back
-      carry(job.provider as Actor); walk(job.provider, -ax * 0.5);
-      const t = Math.abs(ax * 0.5) / 3.2 * 1000 + 150;
-      fire(job.provider, "shove", t); carry(null, t + 200); walk(job.provider, 0, t + 900);
+      carry(job.provider as Actor); walk(job.provider, -ax * 0.5); say(job.provider, `submitting job #${job.id} to tests`);
+      const t = Math.abs(ax * 0.5) / WALK * 1000 + 150;
+      fire(job.provider, "shove", t); carry(null, t + 200); walk(job.provider, 0, t + 900); say(job.provider, undefined, t + 900);
     }
+    if (job.status === "passed") say(job.provider, "✓ tests passed · paid", 300), say(job.provider, undefined, 4000);
+    if (job.status === "failed") say(job.provider, "✕ tests failed · stake slashed", 300), say(job.provider, undefined, 4000);
     if (job.status === "passed") fire(job.provider, "celebrate", 400);
     if (job.status === "failed") fire(job.provider, "pancake", 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -203,19 +222,20 @@ function useBeats(spreads: Spread[], job?: Job) {
     if (pulled && victim) {
       // underwriter drives to the failed agent's backing, yanks it, hauls it home
       const d = X[victim] + 1.6 - X.bot;
-      walk("bot", d, 500); fire("bot", "yank", 500 + Math.abs(d) / 3.2 * 1000); walk("bot", 0, 1300 + Math.abs(d) / 3.2 * 1000);
+      walk("bot", d, 500); say("bot", `pulling backing from ${victim}`, 500); say("bot", undefined, 1500 + Math.abs(d) / WALK * 2000); fire("bot", "yank", 500 + Math.abs(d) / WALK * 1000); walk("bot", 0, 1300 + Math.abs(d) / WALK * 1000);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stakeKey]);
-  return { beats, away, carrier };
+  return { beats, away, carrier, doing };
 }
 
 function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number }) {
-  const { beats, away, carrier } = useBeats(spreads, job);
-  const carried: V3 | null = carrier ? [X[carrier] + away[carrier], 3.1, 0.2] : null;
+  const { beats, away, carrier, doing } = useBeats(spreads, job);
+  // carried crate rides in the carrier's arms, in front of the body
+  const carried: V3 | null = carrier ? [X[carrier] + away[carrier], 1.6, LANE_Z + 1.1] : null;
   const s = (p: string) => spreads.find((x) => x.provider === p);
   const cheapest = [...spreads].sort((a, b) => a.bps - b.bps)[0]?.provider;
-  const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : "#ffffff";
+  const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : "#F5B33B";
   return (
     <>
       {/* drei Html + React 19: the first Html root to mount can be dropped, so mount a dummy one first */}
@@ -236,7 +256,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
         </mesh>
       )}
 
-      <Robot id="hirer" x={X.hirer} dx={away.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
+      <Robot id="hirer" x={X.hirer} dx={away.hirer} doing={doing.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
       {(["agent-good", "agent-bad"] as const).map((p) => {
         const sp = s(p);
         const risky = (sp?.bps ?? 0) > 500 || (sp?.recentFails ?? 0) > 0;
@@ -246,6 +266,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
               id={p}
               x={X[p]}
               dx={away[p]}
+              doing={doing[p]}
               color={risky ? C.coral : C.cyan}
               eyes={risky ? C.coral : C.cyan}
               label={p.toUpperCase()}
@@ -280,7 +301,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
         );
       })}
       <GlassCore status={job?.status === "open" ? undefined : job?.status} />
-      <Robot id="bot" x={X.bot} dx={away.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
+      <Robot id="bot" x={X.bot} dx={away.bot} doing={doing.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
         <group rotation={[0, -0.6, 0]}><Underwriter beat={beats.bot} alarm={job?.status === "failed"} /></group>
       </Robot>
 
@@ -293,8 +314,8 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
       ))}
 
       {job && (
-        <Mover to={carried ?? jobSpot(job)} speed={carried ? 9 : 3}>
-          <RoundedBox args={[0.55, 0.55, 0.55]} radius={0.06}>
+        <Mover to={carried ?? jobSpot(job)} speed={carried ? 12 : 3}>
+          <RoundedBox args={[0.75, 0.75, 0.75]} radius={0.06}>
             <meshStandardMaterial color={crateColor} emissive={crateColor} emissiveIntensity={0.4} transparent opacity={0.9} />
           </RoundedBox>
           <Html position={[0, 0.6, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>

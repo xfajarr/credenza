@@ -41,7 +41,7 @@ export default function App() {
     const t = setTimeout(() => {
       setMock((m) => nextStep(m, story));
       setStory((n) => (n === null ? null : n + 1));
-    }, story === 0 ? 600 : 3800);
+    }, story === 0 ? 600 : 6500);
     return () => clearTimeout(t);
   }, [story]);
   const playStory = () => { setMock(initialState()); setStory(0); };
