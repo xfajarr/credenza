@@ -6,10 +6,12 @@ import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
 import { MODE, useLiveMarket, type LiveState } from "../data/source";
 import EnsPanel from "./EnsPanel";
+import { ENS_APP, ensName } from "../data/ens";
 import FactoryView, { C } from "./Scene";
 import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };
+type Tab = "agents" | "jobs" | "hcs" | "ens";
 
 export default function App() {
   const live = useLiveMarket(MODE === "hedera");
@@ -26,11 +28,21 @@ export default function App() {
   const payouts = jobs?.filter((j) => j.status === "failed").length ?? 0;
   const sorted = [...(spreads ?? [])].sort((a, b) => a.bps - b.bps || a.provider.localeCompare(b.provider));
 
+  const [tab, setTab] = useState<Tab | null>("agents");
+  const tabs: { id: Tab; label: string }[] = [
+    { id: "agents", label: "Agents" },
+    { id: "jobs", label: `Jobs${jobs?.length ? ` · ${jobs.length}` : ""}` },
+    { id: "hcs", label: "Bot log" },
+    { id: "ens", label: "ENS" },
+  ];
+
   return (
-    <main>
-      <header>
+    <main className="hud">
+      <FactoryView spreads={spreads ?? []} job={latest} payouts={payouts} shift={tab ? -3.4 : 0} />
+
+      <header className="topbar">
         <div className="brand">
-          <span className="logo">◢</span> Credenza <span className="sep">|</span> <span className="dim">Agent CDS</span>
+          <span className="logo">◢</span> Credenza <span className="dim">Agent CDS</span>
         </div>
         <div className="controls">
           {isLive ? (
@@ -49,7 +61,6 @@ export default function App() {
           )}
         </div>
       </header>
-      <p className="tagline">Every agent has a price for its risk. Hirers read the price, not a rating.</p>
 
       <div className="hero">
         {loading && <div className="hero-card dim">Loading Hedera…</div>}
@@ -57,71 +68,80 @@ export default function App() {
           const d = isLive ? live.delta[s.provider] : undefined;
           return (
             <div key={s.provider} className={`hero-card ${s.bps > 500 ? "risky" : "safe"}`}>
-              <div className="hero-name">{s.provider} {i === 0 && <span className="pick">hired next</span>}</div>
+              <div className="hero-name">
+                {s.provider} {i === 0 && <span className="pick">hired next</span>}
+              </div>
               <div className="hero-num">{(s.bps / 100).toFixed(2)}%</div>
               <div className="hero-sub">
-                {d ? <span className="delta">{(d.from / 100).toFixed(2)}% → {(d.to / 100).toFixed(2)}%</span> : "spread · price of cover"}
+                {d ? (
+                  <span className="delta">{(d.from / 100).toFixed(2)}% → {(d.to / 100).toFixed(2)}%</span>
+                ) : (
+                  <a href={`${ENS_APP}/${ensName(s.provider)}`} target="_blank" rel="noreferrer">{ensName(s.provider)} ↗</a>
+                )}
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="layout">
-        <div className="left">
-          <FactoryView spreads={spreads ?? []} job={latest} payouts={payouts} />
-          <div className="legend">
-            <span><i style={{ background: C.cyan }} /> trusted / first-loss stake</span>
-            <span><i style={{ background: C.coral }} /> risky / payout</span>
-            <span><i style={{ background: C.violet }} /> underwriter backing</span>
-            <span>column height = spread</span>
-          </div>
-          <section className="card">
-            <h2>Agents</h2>
-            <SpreadTable spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />
-            <p className="muted small">
-              spread = 3% − first-loss discount (0.05% per HBAR, max 2%) + 4% per failure in the last 3 jobs + 5% if no
-              underwriter backs the agent. The hirer hires the cheapest.
-            </p>
-          </section>
-          <section className="card">
-            <h2>Jobs</h2>
-            {loading ? <p className="muted">Loading…</p> : !jobs?.length && <p className="muted">No jobs yet.</p>}
-            <ul className="feed">
-              {jobs?.map((j) => <JobRow key={j.id} job={j} live={isLive} />)}
-            </ul>
-          </section>
-        </div>
+      <nav className="dock">
+        {tabs.map((t) => (
+          <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(tab === t.id ? null : t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
 
-        <aside className="rail">
-          <section className="card">
-            <h2>Underwriter bot · Hedera HCS</h2>
-            {loading ? (
-              <p className="muted">Loading…</p>
-            ) : (
-              !decisions?.length && <p className="muted">No decisions yet.</p>
-            )}
-            <ul className="feed">
-              {decisions?.map((d) => (
-                <li key={d.sequence ?? `${d.ts}-${d.provider}-${d.action}`}>
-                  <span className={`action ${d.action}`}>{d.action}</span> <b>{d.provider}</b>
-                  <span className="muted"> {d.reason}</span>
-                  {d.sequence !== undefined && live.config && (
-                    <a
-                      className="small"
-                      href={`${HASHSCAN}/topic/${live.config.topicId}/message/${d.sequence}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      #{d.sequence} ↗
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-          <div className="card"><EnsPanel /></div>
+      {tab && (
+        <aside className="panel">
+          <button className="close" onClick={() => setTab(null)} aria-label="Close panel">×</button>
+          {tab === "agents" && (
+            <section>
+              <h2>Agents · price of cover</h2>
+              <SpreadTable spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />
+              <p className="muted small">
+                spread = 3% − first-loss discount (0.05% per HBAR, max 2%) + 4% per failure in the last 3 jobs + 5% if
+                no underwriter backs the agent. The hirer hires the cheapest.
+              </p>
+            </section>
+          )}
+          {tab === "jobs" && (
+            <section>
+              <h2>Jobs</h2>
+              {loading ? <p className="muted">Loading…</p> : !jobs?.length && <p className="muted">No jobs yet.</p>}
+              <ul className="feed">
+                {jobs?.map((j) => <JobRow key={j.id} job={j} live={isLive} />)}
+              </ul>
+            </section>
+          )}
+          {tab === "hcs" && (
+            <section>
+              <h2>Underwriter bot · Hedera HCS</h2>
+              {loading ? <p className="muted">Loading…</p> : !decisions?.length && <p className="muted">No decisions yet.</p>}
+              <ul className="feed">
+                {decisions?.map((d) => (
+                  <li key={d.sequence ?? `${d.ts}-${d.provider}-${d.action}`}>
+                    <span className={`action ${d.action}`}>{d.action}</span> <b>{d.provider}</b>
+                    <span className="muted"> {d.reason}</span>
+                    {d.sequence !== undefined && live.config && (
+                      <a className="small" href={`${HASHSCAN}/topic/${live.config.topicId}/message/${d.sequence}`} target="_blank" rel="noreferrer">
+                        #{d.sequence} ↗
+                      </a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {tab === "ens" && <EnsPanel />}
         </aside>
+      )}
+
+      <div className="legend">
+        <span><i style={{ background: C.cyan }} /> trusted · first-loss</span>
+        <span><i style={{ background: C.coral }} /> risky · payout</span>
+        <span><i style={{ background: C.violet }} /> underwriter backing</span>
+        <span>column height = spread</span>
       </div>
     </main>
   );

@@ -71,7 +71,7 @@ function Robot({ x, color, eyes, label, sub }: { x: number; color: string; eyes:
           <meshBasicMaterial color={eyes} />
         </mesh>
       </group>
-      <Html position={[0, -0.35, 1.2]} center distanceFactor={11}>
+      <Html position={[0, -0.35, 1.2]} center distanceFactor={11} zIndexRange={[5, 0]}>
         <div className="tag" style={{ borderColor: color }}>
           {label}
           {sub && <span>{sub}</span>}
@@ -97,7 +97,7 @@ function PriceColumn({ x, bps }: { x: number; bps: number }) {
         <boxGeometry args={[0.45, 1, 0.45]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} transparent opacity={0.85} />
       </mesh>
-      <Html position={[0, h + 0.55, 0]} center distanceFactor={11}>
+      <Html position={[0, h + 0.55, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
         <div className="price" style={{ color }}>{(bps / 100).toFixed(2)}%</div>
       </Html>
     </group>
@@ -129,7 +129,7 @@ function GlassCore({ status }: { status?: Job["status"] }) {
         <meshBasicMaterial color={color} />
       </mesh>
       <pointLight position={[0, 1.4, 0]} color={color} intensity={6} distance={5} />
-      <Html position={[0, 3.0, 0]} center distanceFactor={11}>
+      <Html position={[0, 3.0, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
         <div className="tag core" style={{ borderColor: color, color }}>
           OBJECTIVE TESTS
           <span>{status === "failed" ? "✕ FAILED" : status === "passed" ? "✓ PASSED" : status === "submitted" ? "running…" : "idle"}</span>
@@ -155,8 +155,6 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
   const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : C.ice;
   return (
     <>
-      <color attach="background" args={[C.bg]} />
-      <fog attach="fog" args={[C.bg, 18, 34]} />
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 10, 6]} intensity={1.4} castShadow />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -227,7 +225,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
           <RoundedBox args={[0.55, 0.55, 0.55]} radius={0.06}>
             <meshStandardMaterial color={crateColor} emissive={crateColor} emissiveIntensity={0.4} transparent opacity={0.9} />
           </RoundedBox>
-          <Html position={[0, 0.6, 0]} center distanceFactor={11}>
+          <Html position={[0, 0.6, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
             <div className="crate">job #{job.id}</div>
           </Html>
         </Mover>
@@ -236,11 +234,15 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
   );
 }
 
-export default function FactoryView(props: { spreads: Spread[]; job?: Job; payouts: number }) {
+export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]; job?: Job; payouts: number; shift?: number }) {
   return (
     <div className="scene">
-      <Canvas shadows camera={{ position: [0, 3.6, 8.4], fov: 55 }} onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}>
-        <Scene {...props} />
+      <Canvas shadows camera={{ position: [0, 6, 17], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 2.2, 0)}>
+        <color attach="background" args={[C.bg]} />
+        <fog attach="fog" args={[C.bg, 20, 38]} />
+        <Mover to={[shift, 0, 0]} speed={2.5}>
+          <Scene {...props} />
+        </Mover>
       </Canvas>
     </div>
   );
