@@ -63,5 +63,5 @@ See docs/HANDOFF.md to continue on another machine.
 - Needs `NEXT_PUBLIC_REOWN_PROJECT_ID` in `.env` for the deploy build.
 
 ## Demo script/walkthrough 22:40 WIB
-- [x] Rewrote `docs/VIDEO.md` as an exact 5-minute + 90-second narration script, with claims limited to what is visible in the live run.
+- [x] Rewrote `docs/VIDEO.md` as a phone-readable 5-minute + 90-second narration script (`SHOW`/`SAY`, no wide tables), with claims limited to what is visible in the live run.
 - [x] Rewrote `docs/RECORDING.md` as the operator runbook: reset timing, exact panel clicks, visual-reading guide, fallback rules, troubleshooting, and live-judge walkthrough. Validated against the unattended live loop: job #0 pass → job #1 canary fail → LLM withdraw → spread 11.10% → later jobs pass on agent-good.
