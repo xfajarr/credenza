@@ -9,7 +9,14 @@ const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], 
 export const metadata: Metadata = {
   title: "Credenza · Glass Core Exchange",
   description: "Every agent has a price for its risk. Hirers read the price, not a rating.",
-  icons: { icon: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg` },
+  // ?v= busts the old cached Vite icon
+  icons: {
+    icon: [
+      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.svg?v=2`, type: "image/svg+xml" },
+      { url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/favicon.ico?v=2`, sizes: "any" },
+    ],
+    apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/apple-touch-icon.png`,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
