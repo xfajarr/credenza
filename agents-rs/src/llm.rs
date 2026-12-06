@@ -95,23 +95,33 @@ fn user_prompt(view: &MarketView) -> Result<String> {
 }
 
 impl Llm {
-    /// LLM_BASE_URL selects an OpenAI-compatible server, else ANTHROPIC_API_KEY selects Claude.
-    /// None when neither is set: the agent then runs on rules alone.
+    /// The underwriter's model: LLM_BASE_URL (+ LLM_API, LLM_API_KEY, UNDERWRITER_MODEL) selects a
+    /// self-hosted or routed model, else ANTHROPIC_API_KEY selects Claude. None: rules only.
     pub fn from_env() -> Option<Self> {
+        Self::from_prefix("LLM", "UNDERWRITER_MODEL")
+    }
+
+    /// A model from `{prefix}_BASE_URL`, `{prefix}_API` ("anthropic" or OpenAI-style),
+    /// `{prefix}_API_KEY` and `model_var` (used by `bench` for a second model, prefix LLM2).
+    pub fn from_prefix(prefix: &str, model_var: &str) -> Option<Self> {
         use crate::config::env;
-        let (backend, default_model) = match env("LLM_BASE_URL") {
+        let var = |k: &str| env(&format!("{prefix}_{k}"));
+        let (backend, default_model) = match var("BASE_URL") {
             Some(base) => {
                 let base = base.trim_end_matches('/').to_string();
-                let key = env("LLM_API_KEY");
-                if env("LLM_API").as_deref() == Some("anthropic") {
-                    let backend = Backend::Anthropic {
-                        url: format!("{base}/messages"),
-                        key: key?,
-                        native: false,
-                    };
-                    (backend, None)
+                let key = var("API_KEY");
+                if var("API").as_deref() == Some("anthropic") {
+                    let url = format!("{base}/messages");
+                    (
+                        Backend::Anthropic {
+                            url,
+                            key: key?,
+                            native: false,
+                        },
+                        None,
+                    )
                 } else {
-                    let json_mode = env("LLM_JSON_MODE").is_some_and(|v| v != "0");
+                    let json_mode = var("JSON_MODE").is_some_and(|v| v != "0");
                     (
                         Backend::OpenAi {
                             base,
@@ -122,7 +132,7 @@ impl Llm {
                     )
                 }
             }
-            None => {
+            None if prefix == "LLM" => {
                 let key = env("ANTHROPIC_API_KEY")?;
                 (
                     Backend::Anthropic {
@@ -133,8 +143,9 @@ impl Llm {
                     Some(DEFAULT_MODEL),
                 )
             }
+            None => return None,
         };
-        let model = env("UNDERWRITER_MODEL").or(default_model.map(String::from))?;
+        let model = env(model_var).or(default_model.map(String::from))?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(60))
             .build()
