@@ -103,7 +103,19 @@ async function runHedera() {
 
   await seedStartingState(clients);
   console.log("seeded: agent-bad 20 HBAR first-loss, agent-good 10, bot backs each with 10");
-  const trace = await runStory(clients, logger, { botCapital: 60 });
+  // ENS mode: the hirer picks from cds.spread text records on ENSv2 Sepolia, the keeper publishes them.
+  const ens = env("ENS_ENABLED") ? await import("./ens") : undefined;
+  const ensOpts = ens && {
+    publishPrices: () => ens.keeperOnce({ market: address, actors: names() }),
+    readPrices: async () => {
+      const [fromEns, onchain] = await Promise.all([ens.readSpreads(), Promise.all(PROVIDERS.map((p) => clients.hirer.getSpread(p)))]);
+      const active = onchain.filter((s) => fromEns.find((e) => e.actor === s.provider)?.status !== "pruned");
+      const pool = active.length ? active : onchain;
+      return pool.map((s) => ({ ...s, bps: fromEns.find((e) => e.actor === s.provider)?.spread ?? s.bps }));
+    },
+  };
+  if (ens) console.log("ENS mode: hirer reads cds.spread from", PROVIDERS.map(ens.ensName).join(", "));
+  const trace = await runStory(clients, logger, { botCapital: 60, ...ensOpts });
   printTrace(trace);
 
   const [jobs, spreads] = await Promise.all([

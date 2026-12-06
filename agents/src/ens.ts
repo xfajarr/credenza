@@ -145,9 +145,9 @@ async function records() {
 }
 
 /** Read live spreads from Hedera and publish them to ENS. Only writes when changed. */
-export async function keeperOnce() {
+export async function keeperOnce(override?: { market: Hex; actors: Record<string, Hex> }) {
   const c = clients();
-  const m = market();
+  const m = override ?? market();
   const h = hederaClient();
   const data: Hex[] = [];
   for (const actor of PROVIDERS) {
