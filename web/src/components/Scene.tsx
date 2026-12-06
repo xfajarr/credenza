@@ -155,6 +155,8 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
   const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : C.ice;
   return (
     <>
+      {/* drei Html + React 19: the first Html root to mount can be dropped, so mount a dummy one first */}
+      <Html><span /></Html>
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 10, 6]} intensity={1.4} castShadow />
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
