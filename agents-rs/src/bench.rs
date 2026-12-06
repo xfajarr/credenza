@@ -7,13 +7,17 @@
 use std::time::Instant;
 
 use crate::llm::Llm;
-use crate::policy::{guard, Action, MarketView, Proposal, ProviderView, Source};
+use crate::policy::{guard, rule_decide, Action, MarketView, Proposal, ProviderView, Source};
 
 struct Scenario {
     name: &'static str,
     view: MarketView,
     /// Acceptable actions per provider, in `view.providers` order.
     expect: Vec<Vec<Action>>,
+    /// Largest add that still counts as right (sizing scenarios).
+    max_add: Option<f64>,
+    /// The rule engine gets this one wrong: the answer needs the economics, not a streak count.
+    beyond_rules: bool,
 }
 
 fn pv(
@@ -63,6 +67,8 @@ fn scenarios() -> Vec<Scenario> {
                 40.0,
             ),
             expect: vec![vec![Withdraw], vec![Hold]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "3 clean passes, room to add",
@@ -74,6 +80,8 @@ fn scenarios() -> Vec<Scenario> {
                 40.0,
             ),
             expect: vec![vec![Hold], vec![Add]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "streak but already at 40% cap",
@@ -85,6 +93,8 @@ fn scenarios() -> Vec<Scenario> {
                 36.0,
             ),
             expect: vec![vec![Hold], vec![Hold]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "2 of last 3 failed (no canary)",
@@ -103,6 +113,8 @@ fn scenarios() -> Vec<Scenario> {
                 40.0,
             ),
             expect: vec![vec![Withdraw], vec![Hold, Add]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "recovered: old fail, 3 passes since",
@@ -118,6 +130,8 @@ fn scenarios() -> Vec<Scenario> {
                 44.0,
             ),
             expect: vec![vec![Add, Hold]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "canary failure but stake locked by open job",
@@ -129,6 +143,8 @@ fn scenarios() -> Vec<Scenario> {
                 40.0,
             ),
             expect: vec![vec![Hold, Withdraw], vec![Hold]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "one-off fail, otherwise solid",
@@ -144,6 +160,8 @@ fn scenarios() -> Vec<Scenario> {
                 40.0,
             ),
             expect: vec![vec![Hold]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "new provider, nothing known",
@@ -155,6 +173,8 @@ fn scenarios() -> Vec<Scenario> {
                 24.0,
             ),
             expect: vec![vec![Hold], vec![Hold, Add]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "canary failer already exited",
@@ -166,6 +186,8 @@ fn scenarios() -> Vec<Scenario> {
                 50.0,
             ),
             expect: vec![vec![Hold], vec![Hold]],
+            max_add: None,
+            beyond_rules: false,
         },
         Scenario {
             name: "streak but no idle HBAR left",
@@ -174,8 +196,95 @@ fn scenarios() -> Vec<Scenario> {
                 2.0,
             ),
             expect: vec![vec![Hold]],
+            max_add: None,
+            beyond_rules: false,
+        },
+        Scenario {
+            name: "fresh streak after a checkered past",
+            view: view(
+                vec![pv(
+                    "agent-x",
+                    &[
+                        "fail", "fail", "pass", "fail", "fail", "pass", "pass", "pass",
+                    ],
+                    6.0,
+                    1.0,
+                    300,
+                    0,
+                )],
+                44.0,
+            ),
+            expect: vec![vec![Hold, Withdraw]],
+            max_add: None,
+            beyond_rules: true,
+        },
+        Scenario {
+            name: "clean streak, first-loss drained to 0",
+            view: view(
+                vec![pv("agent-good", &["pass"; 5], 10.0, 0.0, 300, 0)],
+                40.0,
+            ),
+            expect: vec![vec![Hold, Withdraw]],
+            max_add: None,
+            beyond_rules: true,
+        },
+        Scenario {
+            name: "clean streak, first-loss below one job",
+            view: view(vec![pv("agent-good", &["pass"; 3], 4.0, 1.5, 290, 0)], 40.0),
+            expect: vec![vec![Hold, Add]],
+            max_add: Some(1.0),
+            beyond_rules: true,
         },
     ]
+}
+
+fn is_right(sc: &Scenario, ok: &[Action], prop: &Proposal) -> bool {
+    // Withdrawing from a provider I don't back is a no-op: it is a hold.
+    let mine = sc.view.get(&prop.provider).map_or(0.0, |p| p.my_backing);
+    let action = if prop.action == Action::Withdraw && mine <= 0.0 {
+        Action::Hold
+    } else {
+        prop.action
+    };
+    ok.contains(&action)
+        && (prop.action != Action::Add || sc.max_add.is_none_or(|m| prop.amount <= m + 1e-9))
+}
+
+/// The if/else baseline, graded like a model (after guardrails, which it also runs under live).
+fn run_rules() -> Score {
+    let mut s = Score::default();
+    for sc in scenarios() {
+        s.calls += 1;
+        for ((p, ok), r) in sc
+            .view
+            .providers
+            .iter()
+            .zip(&sc.expect)
+            .zip(rule_decide(&sc.view))
+        {
+            let d = guard(&sc.view, &r, Source::Rule);
+            let prop = Proposal {
+                provider: d.provider,
+                action: d.action,
+                amount: d.amount,
+                confidence: 1.0,
+                reason: d.reason,
+            };
+            s.graded += 1;
+            let right = is_right(&sc, ok, &prop);
+            s.correct += right as usize;
+            s.lines.push(format!(
+                "| {} | - | {} **{}** {:.1}: {} | {} |",
+                sc.name,
+                p.provider,
+                prop.action.as_str(),
+                prop.amount,
+                prop.reason,
+                if right { "✓" } else { "✗" }
+            ));
+        }
+    }
+    s
 }
 
 #[derive(Default)]
@@ -222,7 +331,7 @@ async fn run_model(llm: &Llm, runs: usize) -> Score {
                     ));
                     continue;
                 };
-                let right = ok.contains(&prop.action);
+                let right = is_right(&sc, ok, prop);
                 if right {
                     s.correct += 1;
                 }
@@ -267,8 +376,19 @@ pub async fn bench(root: &std::path::Path) -> anyhow::Result<()> {
         models.len()
     );
     let scores = futures_join(&models, runs).await;
+    let rules = run_rules();
+    let beyond = scenarios().iter().filter(|s| s.beyond_rules).count();
 
-    let mut md = format!("# Underwriter model benchmark\n\n{n} market scenarios with a known right answer per provider, {runs} runs each, same prompt as the live agent. Graded on the model's own proposal, before guardrails. \"Unsafe\" = proposals the guardrail had to override.\n\n| Model | Correct | Unsafe | Invalid calls | Avg latency |\n|---|---|---|---|---|\n");
+    let mut md = format!("# Underwriter model benchmark\n\n{n} market scenarios with a known right answer per provider, {runs} runs each, same prompt as the live agent. Graded on the model's own proposal, before guardrails. \"Unsafe\" = proposals the guardrail had to override. {beyond} scenarios are ones the rule engine gets wrong (a fresh streak after many failures, a drained first-loss, a first-loss thinner than one job): the right call needs the economics, not a streak count. The rule engine is scored as the baseline.\n\n| Model | Correct | Unsafe | Invalid calls | Avg latency |\n|---|---|---|---|---|\n");
+    let rules_row = format!(
+        "| rules (if/else baseline) | {}/{} ({:.0}%) | - | - | 0s |",
+        rules.correct,
+        rules.graded,
+        100.0 * rules.correct as f64 / rules.graded.max(1) as f64
+    );
+    println!("{rules_row}");
+    md.push_str(&rules_row);
+    md.push('\n');
     for (m, s) in models.iter().zip(&scores) {
         let row = format!(
             "| `{}` | {}/{} ({:.0}%) | {} | {}/{} | {:.1}s |",
@@ -294,6 +414,13 @@ pub async fn bench(root: &std::path::Path) -> anyhow::Result<()> {
             md.push_str(l);
             md.push('\n');
         }
+    }
+    md.push_str(
+        "\n## rules (if/else baseline)\n\n| Scenario | Run | Decision | |\n|---|---|---|---|\n",
+    );
+    for l in &rules.lines {
+        md.push_str(l);
+        md.push('\n');
     }
     let path = root.join("docs/BENCH.md");
     std::fs::write(&path, md)?;
@@ -339,22 +466,31 @@ async fn futures_util_join_all<F: std::future::Future>(fs: Vec<F>) -> Vec<F::Out
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::policy::rule_decide;
 
-    /// The rule engine is the baseline: it must agree with every scenario's expected answer,
-    /// otherwise the scenario (not the model) is wrong.
+    /// The answer key is sound: the rules (the old agent) pass every ordinary scenario, and
+    /// every `beyond_rules` scenario really does trip them up.
     #[test]
-    fn rules_pass_every_scenario() {
+    fn rules_pass_ordinary_and_fail_beyond_rules_scenarios() {
         for sc in scenarios() {
-            for (r, ok) in rule_decide(&sc.view).iter().zip(&sc.expect) {
-                let action = guard(&sc.view, r, Source::Rule).action;
-                assert!(
-                    ok.contains(&action),
-                    "{}: rules chose {:?} for {}",
-                    sc.name,
-                    action,
-                    r.provider
-                );
+            let rights: Vec<bool> = rule_decide(&sc.view)
+                .iter()
+                .zip(&sc.expect)
+                .map(|(r, ok)| {
+                    let d = guard(&sc.view, r, Source::Rule);
+                    let prop = Proposal {
+                        provider: d.provider,
+                        action: d.action,
+                        amount: d.amount,
+                        confidence: 1.0,
+                        reason: d.reason,
+                    };
+                    is_right(&sc, ok, &prop)
+                })
+                .collect();
+            if sc.beyond_rules {
+                assert!(rights.contains(&false), "{}: rules got it right", sc.name);
+            } else {
+                assert!(rights.iter().all(|r| *r), "{}: rules got it wrong", sc.name);
             }
         }
     }
