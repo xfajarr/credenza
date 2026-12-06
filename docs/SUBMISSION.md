@@ -14,7 +14,7 @@ the underwriter pulls its backing, the spread jumps, and work moves to someone e
 
 The underwriter is an AI agent (`credenza-agent`, Rust). Every tick it reads the market from the
 `CredenzaMarket` contract on Hedera testnet (spreads, first-loss, its own backing, job history,
-prompt-injection canary results, its capital), asks our LLM (`berryken-main`) for a structured decision per provider
+prompt-injection canary results, its capital), asks our LLM (`berryken-main` (Qwen 3.8, team-hosted)) for a structured decision per provider
 (add / withdraw / hold, amount, confidence, reason), runs that through hard guardrails (canary failure
 forces a withdraw, adds capped at 5 HBAR and 40% of capital, no moves on locked stakes), executes
 it on-chain, and publishes the reason, model and inputs on Hedera Consensus Service. If the model

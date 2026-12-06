@@ -1,7 +1,7 @@
 # credenza-agent
 
 The Credenza underwriter agent, in Rust. It watches the `CredenzaMarket` contract on Hedera
-testnet, asks an LLM (`berryken-main`) what to do with its capital, passes every answer through hard
+testnet, asks an LLM (`berryken-main` (Qwen 3.8, team-hosted)) what to do with its capital, passes every answer through hard
 guardrails, moves HBAR on-chain, and explains each move on an HCS topic.
 See [How the underwriter agent decides](../README.md#how-the-underwriter-agent-decides).
 
