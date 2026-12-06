@@ -206,7 +206,7 @@ export async function keeperOnce(override?: { market: Hex; actors: Record<string
     const [bps, firstLoss, backing, fails] = (await h.readContract({
       address: m.market, abi: marketAbi, functionName: "getSpread", args: [m.actors[actor]],
     })) as readonly [bigint, bigint, bigint, bigint];
-    const current = await k.pub.readContract({ address: resolver, abi: resolverAbi, functionName: "text", args: [namehash(ensName(actor)), SPREAD_KEY] });
+    const current = await k.pub.getEnsText({ name: ensName(actor), key: SPREAD_KEY }).catch(() => null);
     console.log(`${ensName(actor)}: ${bps} bps (firstLoss ${firstLoss}, backing ${backing}, fails ${fails}) ens=${current || "-"}`);
     if (current !== String(bps))
       data.push(encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [dnsName(ensName(actor)), SPREAD_KEY, String(bps)] }));
