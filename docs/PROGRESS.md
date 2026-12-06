@@ -1,5 +1,30 @@
 # Progress
 
+## Current state (2026-12-06 22:05 WIB), read this first
+Older entries below are a log; where they differ from this block, this block wins.
+
+- [x] Contract `CredenzaMarket`: 29 Foundry tests pass. Each demo run deploys a fresh market from DEPLOYER `0.0.11761358`; the live address is in https://credenza.goon4.site/market.json.
+- [x] Underwriter `credenza-agent` (Rust): Qwen 3.8 (`berryken-main`) decides, guardrails in code win, rule engine as fallback. Bench: 100% vs rules 85% vs GLM 52% on 13 scenarios (docs/BENCH.md). 25 Rust tests pass.
+- [x] HCS decision topic **`0.0.11762586`** (the earlier `0.0.11756141` is retired).
+- [x] TypeScript agents and clients: 50 Vitest tests pass.
+- [x] ENSv2 on Sepolia: `credenza-<actor>.eth` names, `cds.spread` written by the keeper (see DECISIONS 18:50).
+- [x] Dashboard live at https://credenza.goon4.site (S3 + CloudFront), stake button, "rules would" line.
+- [x] Unattended demo loop on the server: fresh market every 15 min until 23:45 WIB, then underwriter-only.
+- [x] Submission text and README polished (branch `docs/submission-polish`): live topic, ENS section, how it's made, Hedera and ENS partner texts, verify-it-yourself, prize map, prior art, disclosures.
+- [ ] Video link in README and docs/SUBMISSION.md. WAITING on the recorder (22:20 WIB); placeholder marked PENDING in SUBMISSION.md.
+- [x] docs/SUBMISSION.md final (22:30): form order, Hedera + ENS line permalinks (commit 0d0493b), final tech stack, logo + cover (official Hedera/ENS logos) + 5 screenshots.
+- [x] Submission completed (22:20): tech tags, prizes, AI disclosure, HCS evidence links (#67 withdraw, #76 add), known limitations, pre-submit checklist; logo + 5 screenshots in `docs/screenshots/`.
+- [ ] og:image + twitter:card on the dashboard (touches `web/`, triggers deploy-web).
+- [ ] LICENSE (team decision).
+- [ ] Submit by 23:00 WIB.
+
+Web review 22:15 WIB. Fixed in `web/` 22:25 (needs `./scripts/deploy-web.sh` from a machine with the repo-root .env): loading veil, REPLAY badge in story mode, panel offset under 1100 px. Still open:
+- Reown project ID in the production build is the placeholder `credenza-local`: api.web3modal.org returns 403, WalletConnect QR shows 0 wallets. Injected wallets may still work. Fix: real ID from cloud.reown.com in `NEXT_PUBLIC_REOWN_PROJECT_ID`, redeploy.
+- Blank page for ~6 s while the 3D scene loads, no loader.
+- `?story=1` replay still shows the "LIVE · HEDERA" badge although it plays demo data; its caption covers the job-queue label.
+- Under ~900 px wide the Connect Wallet button sits on top of the open panel's header.
+- HOLD decisions every tick push the withdraw out of view in Activity; judges see "HOLD · nothing to withdraw" on agent-bad.
+
 ## Status (2026-12-06 18:30 WIB)
 - [x] Repo setup: monorepo (contracts / agents / web / data / docs), AI context docs
 - [x] Contract `CredenzaMarket` (escrow + first-loss + underwriter stake + settle + spread), 29 Foundry tests
