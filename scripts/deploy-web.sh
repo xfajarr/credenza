@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 set -a; source .env; set +a
-A="pipx run --spec awscli aws"
+if command -v aws >/dev/null; then A=aws; elif command -v pipx >/dev/null; then A="pipx run --spec awscli aws"; else A="uvx --from awscli aws"; fi
 (cd web && NEXT_PUBLIC_MARKET=hedera pnpm build)
 $A s3 sync web/out "s3://$S3_BUCKET" --delete --exclude market.json --cache-control "public,max-age=300" --only-show-errors
 $A s3 cp web/out/market.json "s3://$S3_BUCKET/market.json" --cache-control no-cache --only-show-errors
