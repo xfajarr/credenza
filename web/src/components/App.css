@@ -286,3 +286,10 @@ button { color: #fff; }
   .livebar .badge { padding: 5px 8px; font-size: 10px; letter-spacing: .04em; }
   .brand .word { font-size: 16px; }
 }
+.board-btn { display: inline-flex; align-items: center; gap: 6px; background: #ffffffcc; color: var(--ice); border: 1px solid var(--line); font: 600 11px var(--font-mono), monospace; letter-spacing: .08em; padding: 5px 12px; border-radius: 999px; }
+.board-btn svg { width: 14px; height: 14px; }
+.board-btn.on { background: var(--ice); color: #fff; border-color: var(--ice); }
+@media (max-width: 520px) { .board-btn { padding: 5px 8px; font-size: 10px; } .board-btn svg { display: none; } }
+@media (max-width: 900px) { .hud.sheet .scene { bottom: calc(min(52vh, 560px) + 16px); } .panel { bottom: 10px; } .caption { bottom: calc(min(52vh, 560px) + 18px); } }
+@media (max-width: 520px) { .topbar { flex-wrap: wrap; } .topbar .controls { flex-wrap: wrap; } }
+@media (max-width: 520px) { .topbar .controls { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; } .topbar .controls > * { flex: none; } }

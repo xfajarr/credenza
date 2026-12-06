@@ -64,14 +64,16 @@ export default function App() {
     const mq = window.matchMedia("(max-width: 900px)");
     const on = () => setNarrow(mq.matches);
     on(); mq.addEventListener("change", on);
+    // on phones the scene alone is tiny, so start with the leaderboard sheet open
+    if (mq.matches && !new URLSearchParams(window.location.search).get("agent")) setTab((t) => t ?? "agents");
     return () => mq.removeEventListener("change", on);
   }, []);
-  const [tab, setTab] = useState<Tab | null>(() => (new URLSearchParams(window.location.search).get("agent") ? null : "agents"));
+  const [tab, setTab] = useState<Tab | null>(null);
   // ?agent=agent-bad deep-links straight to a profile
   const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(window.location.search).get("agent"));
   const pick = (id: string) => { setSelected((cur) => (cur === id ? null : id)); setTab(null); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
-    { id: "agents", label: "Agents", icon: <I.Agent /> },
+    { id: "agents", label: "Leaderboard", icon: <I.Spread /> },
     { id: "activity", label: `Activity${jobs?.length ? ` · ${jobs.length}` : ""}`, icon: <I.HcsLog /> },
   ];
 
@@ -84,6 +86,11 @@ export default function App() {
           <I.Logo className="logo" /> <span className="word">Credenza</span> <span className="dim">Glass Core Exchange</span>
         </div>
         <div className="controls">
+          {tabs.map((t) => (
+            <button key={t.id} className={`board-btn${tab === t.id ? " on" : ""}`} onClick={() => { setSelected(null); setTab(tab === t.id ? null : t.id); }}>
+              {t.icon} {t.label}
+            </button>
+          ))}
           <button className="story-btn" onClick={playStory} disabled={story !== null}>
             {story === null ? "▶ Play story" : `${Math.min(story, STEP_LABELS.length)}/${STEP_LABELS.length}`}
           </button>
@@ -104,29 +111,6 @@ export default function App() {
         </div>
       </header>
 
-      <div className="hero">
-        {loading && <div className="hero-card dim">Loading Hedera…</div>}
-        {sorted.map((s, i) => {
-          const d = isLive ? live.delta[s.provider] : undefined;
-          return (
-            <div key={s.provider} className={`hero-card ${s.bps > 500 ? "risky" : "safe"}`}>
-              <div className="hero-name">
-                {s.provider} {i === 0 && <span className="pick">hired next</span>}
-              </div>
-              <div className="hero-label">spread</div>
-              <div className="hero-num">{(s.bps / 100).toFixed(2)}%</div>
-              <div className="hero-sub">
-                {d ? (
-                  <span className="delta">{(d.from / 100).toFixed(2)}% → {(d.to / 100).toFixed(2)}%</span>
-                ) : (
-                  <a href={`${ENS_APP}/${ensName(s.provider)}`} target="_blank" rel="noreferrer">{ensName(s.provider)} ↗</a>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
       {story !== null && story > 0 && (
         <div className="caption" key={story}>
           <b>{Math.min(story, STEP_LABELS.length)}. {STEP_LABELS[Math.min(story, STEP_LABELS.length) - 1]}</b>
@@ -134,7 +118,6 @@ export default function App() {
           <em>replay · demo data</em>
         </div>
       )}
-      <Dock tabs={tabs} tab={tab} onPick={(id) => { setSelected(null); setTab(tab === id ? null : id); }} />
 
       {selected && (
         <AgentProfile id={selected} spreads={spreads} jobs={jobs} decisions={decisions} live={isLive} topicId={live.config?.topicId} onClose={() => setSelected(null)} />
@@ -192,25 +175,6 @@ export default function App() {
 }
 
 /** Tab dock with a sliding indicator that springs between tabs. */
-function Dock({ tabs, tab, onPick }: { tabs: { id: Tab; label: string; icon: React.ReactNode }[]; tab: Tab | null; onPick: (id: Tab) => void }) {
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = tab ? refs.current[tab] : null;
-    setBox(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
-  }, [tab, tabs.map((t) => t.label).join()]);
-  return (
-    <nav className="dock">
-      <span className={`dock-ind ${box ? "" : "off"}`} style={box ? { transform: `translateX(${box.left}px)`, width: box.width } : undefined} />
-      {tabs.map((t) => (
-        <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} className={tab === t.id ? "on" : ""} onClick={() => onPick(t.id)}>
-          {t.icon}
-          <span>{t.label}</span>
-        </button>
-      ))}
-    </nav>
-  );
-}
 
 /** Hedera mark: dark disc with the two-crossbar H. */
 function HederaLogo() {
