@@ -14,7 +14,7 @@ the underwriter pulls its backing, the spread jumps, and work moves to someone e
 
 The underwriter is an AI agent (`credenza-agent`, Rust). Every tick it reads the market from the
 `CredenzaMarket` contract on Hedera testnet (spreads, first-loss, its own backing, job history,
-prompt-injection canary results, its capital), asks Claude for a structured decision per provider
+prompt-injection canary results, its capital), asks our LLM (`berryken-main`) for a structured decision per provider
 (add / withdraw / hold, amount, confidence, reason), runs that through hard guardrails (canary failure
 forces a withdraw, adds capped at 5 HBAR and 40% of capital, no moves on locked stakes), executes
 it on-chain, and publishes the reason, model and inputs on Hedera Consensus Service. If the model
@@ -31,8 +31,9 @@ job goes to agent-good.
   stakes, settle with first-loss-then-underwriter compensation, on-chain spread. Deployed on Hedera
   testnet (chain 296) through the JSON-RPC relay; amounts are tinybars in the contract and weibars
   on the RPC.
-- `agents-rs/`: the underwriter agent in Rust (alloy, tokio). Claude via the Messages API with a JSON
-  schema, guardrails and rule fallback in code with unit tests, HCS logging through the Hedera SDK.
+- `agents-rs/`: the underwriter agent in Rust (alloy, tokio). The model is called through an
+  Anthropic- or OpenAI-compatible API and was chosen by a graded benchmark (berryken-main 94% vs
+  glm-5.3-flash 74%); guardrails and rule fallback in code with unit tests, HCS logging through the Hedera SDK.
   It also drives market traffic: hirer, two providers and the test runner.
 - `agents/`: TypeScript reference implementation and setup scripts (Hedera SDK accounts + HCS topic,
   viem), ENSv2 keeper that publishes each provider's spread as a text record on Sepolia.
