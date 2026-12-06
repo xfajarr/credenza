@@ -11,7 +11,8 @@
     "ens:register": "tsx src/ens.ts register",
     "ens:records": "tsx src/ens.ts records",
     "ens:keeper": "tsx src/ens.ts keeper",
-    "ens:read": "tsx src/ens.ts read"
+    "ens:read": "tsx src/ens.ts read",
+    "live": "tsx src/live.ts"
   },
   "dependencies": {
     "@credenza/shared": "workspace:*",

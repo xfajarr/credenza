@@ -9,7 +9,7 @@
 - [x] Live demo run on testnet: canary job failed and paid out, bot withdrew from agent-bad, spread 200 → 1110 bps, next job went to agent-good and passed
 - [x] Dashboard (Next.js): spreads, job feed, HCS bot log, HashScan links; mock + live mode
 - [x] Dashboard: live ENS panel resolves `credenza-<actor>.eth` ENSv2 text records (`cds.spread`, `cds.status`, `cds.role`) from Sepolia, polls 15s (`web/src/data/ens.ts`, `web/src/components/EnsPanel.tsx`)
-- [x] Host dashboard with `NEXT_PUBLIC_MARKET=hedera`: https://credenza-cds.xfajarr-web3.workers.dev (Cloudflare Workers Static Assets; verified in browser at 19:01 WIB with live Hedera jobs/HCS/ENS)
+- [x] Host dashboard with `NEXT_PUBLIC_MARKET=hedera`: primary https://zexoverz.github.io/credenza-demo/ plus backup https://credenza-cds.xfajarr-web3.workers.dev (both browser-verified with live Hedera jobs/HCS/ENS)
 - [x] ENS Sepolia: ENSv2 names registered and keeper-published spreads live (`credenza-agent-good.eth` 2.50%, `credenza-agent-bad.eth` 11.10%)
 - [ ] Video (≤5 min), pitch, submission text
 
@@ -24,3 +24,7 @@ Record the video from a fresh `MARKET=hedera` demo run, write the submission. Re
 - Info moved to floating HUD panels (dock tabs: Agents, Jobs, Bot log, ENS). ENS tab shows ENSv2 names, derived active/pruned, EAC note (keeper can only write cds.spread) with resolver link.
 - Palette midnight/cyan/violet/coral, fonts Oxanium + Barlow + IBM Plex Mono, icon set from Codex (`web/src/components/icons.tsx`).
 - Static export verified (`out/` served locally, live mode renders).
+
+## Hosting (19:02 WIB)
+- LIVE: https://zexoverz.github.io/credenza-demo/ (GitHub Pages, live Hedera mode). AWS workflow blocked (account out of credit).
+- Redeploy primary: `web/scripts/deploy-pages.sh` (run after each demo run so market.json is current). Use this URL for ENS `url` record / submission. Optional backup: `cd web && npx wrangler deploy` after the normal root build.
