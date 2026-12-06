@@ -1,41 +1,37 @@
-// ENS (Sepolia) integration: agent identities as subnames + live spread in text records.
+// ENSv2 (Sepolia) integration: every agent gets a .eth name; the live spread is a text record.
 //
-//   tsx src/ens.ts register     # one-time: register parent .eth name (commit/reveal, ~70s)
-//   tsx src/ens.ts subnames     # one-time: <actor>.<parent> subnames with static agent records
-//   tsx src/ens.ts keeper       # read spreads from Hedera, write cds.spread (+ prune weak agents)
+//   tsx src/ens.ts register     # one-time: register <prefix>-<actor>.eth for every actor (commit/reveal, MockUSDC)
+//   tsx src/ens.ts records      # one-time: addr + agent records (ENSIP-25/26, payment prefs)
+//   tsx src/ens.ts keeper       # read spreads from Hedera, write cds.spread / cds.status
 //   tsx src/ens.ts keeper --loop
-//   tsx src/ens.ts read         # resolve records back (what a hiring agent sees)
+//   tsx src/ens.ts read         # resolve records back through the Universal Resolver
 //
-// Env: SEPOLIA_RPC_URL, ENS_OWNER_KEY (falls back to DEPLOYER_PRIVATE_KEY), ENS_PARENT_NAME.
+// Env: SEPOLIA_RPC_URL, ENS_OWNER_KEY (falls back to DEPLOYER_PRIVATE_KEY), ENS_PREFIX (default "credenza").
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  createPublicClient, createWalletClient, encodeFunctionData, http, labelhash, namehash,
-  parseAbi, type Hex,
+  createPublicClient, createWalletClient, encodeFunctionData, erc20Abi, http, keccak256, namehash,
+  parseAbi, toHex, zeroAddress, zeroHash, type Hex,
 } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
-import { normalize } from "viem/ens";
 import { ROOT, env, hex } from "./config";
 import { marketAbi } from "./market/abi";
 import { publicClient as hederaClient } from "./market/hedera";
 
-// ENS v1 deployment on Sepolia (verified on-chain: all have code).
-const CONTROLLER = "0xfb3cE5D01e0f33f41DbB39035dB9745962F1f968";
-const RESOLVER = "0xE99638b40E4Fff0129D56f03b55b6bbC4BBE49b5";
+// ENSv2 Sepolia deployment (docs.ens.domains/learn/deployments, verified on-chain).
+export const ENS = {
+  registrar: "0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3",
+  publicResolver: "0xdc4a563d00f5c3012b699794eb9e13a561be386f", // PublicResolverV2
+  mockUsdc: "0x240b0316df57887dbbe58b586508b19e633a14aa", // registrar payment token, open mint
+} as const;
 
-const controllerAbi = parseAbi([
-  "function rentPrice(string name, uint256 duration) view returns ((uint256 base, uint256 premium))",
-  "function available(string name) view returns (bool)",
-  // 2025 controller: Registration struct (label, owner, duration, secret, resolver, data, reverseRecord, referrer)
-  "function makeCommitment((string label, address owner, uint256 duration, bytes32 secret, address resolver, bytes[] data, uint8 reverseRecord, bytes32 referrer) r) pure returns (bytes32)",
+const registrarAbi = parseAbi([
+  "function isAvailable(string label) view returns (bool)",
+  "function getRegisterPrice(string label, uint64 duration, address paymentToken) view returns (uint256 base, uint256 premium)",
+  "function makeCommitment(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, bytes32 referrer) pure returns (bytes32)",
   "function commit(bytes32 commitment)",
-  "function register((string label, address owner, uint256 duration, bytes32 secret, address resolver, bytes[] data, uint8 reverseRecord, bytes32 referrer) r) payable",
-]);
-const REGISTRY = "0x00000000000C2E074eC69A0dFb2997BA6C7d2e1e";
-const registryAbi = parseAbi([
-  "function setSubnodeRecord(bytes32 node, bytes32 label, address owner, address resolver, uint64 ttl)",
-  "function owner(bytes32 node) view returns (address)",
+  "function register(string label, address owner, bytes32 secret, address subregistry, address resolver, uint64 duration, address paymentToken, bytes32 referrer) returns (uint256)",
 ]);
 const resolverAbi = parseAbi([
   "function setText(bytes32 node, string key, string value)",
@@ -43,15 +39,21 @@ const resolverAbi = parseAbi([
   "function setAddr(bytes32 node, address a)",
   "function multicall(bytes[] data) returns (bytes[])",
 ]);
+const mintAbi = parseAbi(["function mint(address to, uint256 amount)"]);
 
 const HEDERA_CHAIN_ID = 296;
 /** Spread at/above this (bps) marks the agent as pruned: hiring agents skip it. */
 export const PRUNE_BPS = 1000;
+/** Providers are the agents the market prices. */
+export const PROVIDERS = ["agent-good", "agent-bad"] as const;
 
 const market = () => JSON.parse(readFileSync(resolve(ROOT, "web/public/market.json"), "utf8"));
-const parent = () => normalize(env("ENS_PARENT_NAME") ?? "credenza-cds.eth");
+const prefix = () => env("ENS_PREFIX") ?? "credenza";
+/** agent-good -> credenza-agent-good.eth */
+export const ensName = (actor: string) => `${prefix()}-${actor}.eth`;
 const ownerKey = () => hex(env("ENS_OWNER_KEY") ?? env("DEPLOYER_PRIVATE_KEY") ?? "");
 const rpc = () => env("SEPOLIA_RPC_URL") ?? "https://ethereum-sepolia-rpc.publicnode.com";
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function clients() {
   const account = privateKeyToAccount(ownerKey());
@@ -62,119 +64,131 @@ function clients() {
     wallet: createWalletClient({ chain: sepolia, transport, account }),
   };
 }
+type Clients = ReturnType<typeof clients>;
 
 const setText = (node: Hex, key: string, value: string) =>
   encodeFunctionData({ abi: resolverAbi, functionName: "setText", args: [node, key, value] });
 
-/** Providers are the agents the market prices. */
-const PROVIDERS = ["agent-good", "agent-bad"] as const;
-
-async function register() {
-  const { pub, wallet, account } = clients();
-  const name = parent().replace(/\.eth$/, "");
-  if (!(await pub.readContract({ address: CONTROLLER, abi: controllerAbi, functionName: "available", args: [name] })))
-    return console.log(`${name}.eth not available (already ours?), skipping`);
-  const duration = 365n * 24n * 3600n;
-  const secret = hex(Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("hex"));
-  const reg = { label: name, owner: account.address, duration, secret, resolver: RESOLVER, data: [] as Hex[], reverseRecord: 0, referrer: ("0x" + "0".repeat(64)) as Hex };
-  const args = [reg] as const;
-  const commitment = await pub.readContract({ address: CONTROLLER, abi: controllerAbi, functionName: "makeCommitment", args });
-  await pub.waitForTransactionReceipt({ hash: await wallet.writeContract({ address: CONTROLLER, abi: controllerAbi, functionName: "commit", args: [commitment] }) });
-  console.log("committed, waiting 65s for min commitment age");
-  await new Promise((r) => setTimeout(r, 65_000));
-  const price = await pub.readContract({ address: CONTROLLER, abi: controllerAbi, functionName: "rentPrice", args: [name, duration] });
-  const value = ((price.base + price.premium) * 110n) / 100n;
-  const hash = await wallet.writeContract({ address: CONTROLLER, abi: controllerAbi, functionName: "register", args, value });
-  await pub.waitForTransactionReceipt({ hash });
-  console.log(`registered ${name}.eth tx ${hash}`);
+async function tx({ pub, wallet }: Clients, req: Parameters<Clients["wallet"]["writeContract"]>[0]) {
+  const hash = await wallet.writeContract(req as any);
+  const r = await pub.waitForTransactionReceipt({ hash });
+  if (r.status !== "success") throw new Error(`tx ${hash} reverted`);
+  return hash;
 }
 
-async function subnames() {
-  const { pub, wallet, account } = clients();
-  const m = market();
-  const p = parent();
-  const parentNode = namehash(p);
-  const regOwner = await pub.readContract({ address: REGISTRY, abi: registryAbi, functionName: "owner", args: [parentNode] });
-  if (regOwner.toLowerCase() !== account.address.toLowerCase()) throw new Error(`${p} registry owner is ${regOwner}, not us`);
-  // parent records: where the market lives
-  const parentData = [
-    setText(parentNode, "description", "Credenza Agent CDS: price of failure protection = agent trust score"),
-    setText(parentNode, "url", env("DEMO_URL") ?? "https://github.com/xfajarr/credenza"),
-    setText(parentNode, "cds.market", `eip155:${HEDERA_CHAIN_ID}:${m.market}`),
-    setText(parentNode, "cds.hcs-topic", m.topicId ?? ""),
-  ];
-  await send(pub, wallet, parentData);
-  for (const actor of Object.keys(m.actors)) {
-    const node = namehash(`${actor}.${p}`);
-    const hash = await wallet.writeContract({
-      address: REGISTRY, abi: registryAbi, functionName: "setSubnodeRecord",
-      args: [parentNode, labelhash(actor), account.address, RESOLVER, 0n],
+async function register() {
+  const c = clients();
+  const { pub, account } = c;
+  const duration = 365n * 24n * 3600n;
+  const labels: string[] = [];
+  for (const actor of Object.keys(market().actors)) {
+    const label = ensName(actor).replace(/\.eth$/, "");
+    const free = await pub.readContract({ address: ENS.registrar, abi: registrarAbi, functionName: "isAvailable", args: [label] });
+    console.log(`${label}.eth available=${free}`);
+    if (free) labels.push(label);
+  }
+  if (!labels.length) return;
+  // pay in MockUSDC: mint + approve once for all
+  let total = 0n;
+  for (const l of labels) {
+    const [base, premium] = await pub.readContract({ address: ENS.registrar, abi: registrarAbi, functionName: "getRegisterPrice", args: [l, duration, ENS.mockUsdc] });
+    total += base + premium;
+  }
+  await tx(c, { address: ENS.mockUsdc, abi: mintAbi, functionName: "mint", args: [account.address, total * 2n] } as any);
+  await tx(c, { address: ENS.mockUsdc, abi: erc20Abi, functionName: "approve", args: [ENS.registrar, total * 2n] } as any);
+  const secrets: Record<string, Hex> = {};
+  for (const l of labels) {
+    secrets[l] = keccak256(toHex(crypto.randomUUID()));
+    const commitment = await pub.readContract({
+      address: ENS.registrar, abi: registrarAbi, functionName: "makeCommitment",
+      args: [l, account.address, secrets[l], zeroAddress, ENS.publicResolver, duration, zeroHash],
     });
-    await pub.waitForTransactionReceipt({ hash });
-    const role = PROVIDERS.includes(actor as any) ? "provider" : actor === "bot" ? "underwriter" : "hirer";
-    await send(pub, wallet, [
-      encodeFunctionData({ abi: resolverAbi, functionName: "setAddr", args: [node, m.actors[actor]] }),
-      setText(node, "description", `Credenza ${role} agent`),
-      setText(node, "cds.role", role),
-      // ENSIP-26 agent context, ENSIP-25 registry link, ENSIP-31-style payment prefs
-      setText(node, "agent-context", `Credenza ${role}. Hire via ${m.market} on Hedera testnet; check cds.spread first.`),
-      setText(node, `agent-registration[eip155:${HEDERA_CHAIN_ID}:${m.market}][${m.actors[actor]}]`, "1"),
-      setText(node, "payment", JSON.stringify({ chain: `eip155:${HEDERA_CHAIN_ID}`, asset: "HBAR", scheme: "x402-exact", payTo: m.actors[actor] })),
-    ]);
-    console.log(`set ${actor}.${p}`);
+    await tx(c, { address: ENS.registrar, abi: registrarAbi, functionName: "commit", args: [commitment] } as any);
+  }
+  console.log("committed, waiting 90s (min age 60s + public RPC timestamp skew)");
+  await sleep(90_000);
+  for (const l of labels) {
+    const hash = await tx(c, {
+      address: ENS.registrar, abi: registrarAbi, functionName: "register",
+      args: [l, account.address, secrets[l], zeroAddress, ENS.publicResolver, duration, ENS.mockUsdc, zeroHash],
+    } as any);
+    console.log(`registered ${l}.eth tx ${hash}`);
   }
 }
 
-async function send(pub: ReturnType<typeof clients>["pub"], wallet: ReturnType<typeof clients>["wallet"], data: Hex[]) {
-  const hash = await wallet.writeContract({ address: RESOLVER, abi: resolverAbi, functionName: "multicall", args: [data] });
-  await pub.waitForTransactionReceipt({ hash });
-  return hash;
+const roleOf = (actor: string) =>
+  (PROVIDERS as readonly string[]).includes(actor) ? "provider" : actor === "bot" ? "underwriter" : "hirer";
+
+async function records() {
+  const c = clients();
+  const m = market();
+  const registry = `eip155:${HEDERA_CHAIN_ID}:${m.market}`;
+  const data: Hex[] = [];
+  for (const [actor, addr] of Object.entries<string>(m.actors)) {
+    const node = namehash(ensName(actor));
+    const role = roleOf(actor);
+    data.push(
+      encodeFunctionData({ abi: resolverAbi, functionName: "setAddr", args: [node, addr as Hex] }),
+      setText(node, "description", `Credenza ${role} agent (${actor})`),
+      setText(node, "url", env("DEMO_URL") ?? "https://github.com/xfajarr/credenza"),
+      setText(node, "cds.role", role),
+      setText(node, "cds.market", registry),
+      setText(node, "cds.hcs-topic", m.topicId ?? ""),
+      // ENSIP-26 agent context, ENSIP-25 registry link, ENSIP-31-style payment prefs
+      setText(node, "agent-context", `Credenza ${role}. Market ${registry}. Before hiring, read cds.spread (bps, lower = more trusted).`),
+      setText(node, `agent-registration[${registry}][${addr}]`, "1"),
+      setText(node, "payment", JSON.stringify({ chain: `eip155:${HEDERA_CHAIN_ID}`, asset: "HBAR", scheme: "x402-exact", payTo: addr })),
+    );
+  }
+  const hash = await tx(c, { address: ENS.publicResolver, abi: resolverAbi, functionName: "multicall", args: [data] } as any);
+  console.log(`records set for ${Object.keys(m.actors).map(ensName).join(", ")} tx ${hash}`);
 }
 
 /** Read live spreads from Hedera and publish them to ENS. Only writes when changed. */
 export async function keeperOnce() {
-  const { pub, wallet } = clients();
+  const c = clients();
   const m = market();
   const h = hederaClient();
-  const p = parent();
   const data: Hex[] = [];
   for (const actor of PROVIDERS) {
-    const node = namehash(`${actor}.${p}`);
+    const node = namehash(ensName(actor));
     const [bps, firstLoss, backing, fails] = (await h.readContract({
       address: m.market, abi: marketAbi, functionName: "getSpread", args: [m.actors[actor]],
     })) as readonly [bigint, bigint, bigint, bigint];
-    const current = await pub.readContract({ address: RESOLVER, abi: resolverAbi, functionName: "text", args: [node, "cds.spread"] });
+    const current = await c.pub.readContract({ address: ENS.publicResolver, abi: resolverAbi, functionName: "text", args: [node, "cds.spread"] });
     const status = Number(bps) >= PRUNE_BPS ? "pruned" : "active";
-    console.log(`${actor}: ${bps} bps (firstLoss ${firstLoss}, backing ${backing}, fails ${fails}) ens=${current || "-"} -> ${status}`);
+    console.log(`${ensName(actor)}: ${bps} bps (firstLoss ${firstLoss}, backing ${backing}, fails ${fails}) ens=${current || "-"} -> ${status}`);
     if (current === String(bps)) continue;
     data.push(setText(node, "cds.spread", String(bps)), setText(node, "cds.status", status), setText(node, "cds.updated", new Date().toISOString()));
   }
   if (!data.length) return console.log("ENS up to date");
-  console.log("ENS updated tx", await send(pub, wallet, data));
+  console.log("ENS updated tx", await tx(c, { address: ENS.publicResolver, abi: resolverAbi, functionName: "multicall", args: [data] } as any));
 }
 
-async function read() {
+/** What a hiring agent does: resolve each provider's spread via ENS (Universal Resolver). */
+export async function readSpreads() {
   const { pub } = clients();
+  const out = [];
   for (const actor of PROVIDERS) {
-    const name = `${actor}.${parent()}`;
+    const name = ensName(actor);
     const [spread, status, addr] = await Promise.all([
       pub.getEnsText({ name, key: "cds.spread" }),
       pub.getEnsText({ name, key: "cds.status" }),
       pub.getEnsAddress({ name }),
     ]);
-    console.log(`${name} -> ${addr} spread=${spread} status=${status}`);
+    out.push({ actor, name, addr, spread: spread ? Number(spread) : null, status });
   }
+  return out;
 }
 
-const cmd = process.argv[2];
-const loop = process.argv.includes("--loop");
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const run = { register, subnames, keeper: keeperOnce, read }[cmd as string];
-  if (!run) throw new Error("usage: ens.ts register|subnames|keeper [--loop]|read");
+  const cmd = process.argv[2];
+  const loop = process.argv.includes("--loop");
+  const read = async () => console.table(await readSpreads());
+  const run = { register, records, keeper: keeperOnce, read }[cmd as string];
+  if (!run) throw new Error("usage: ens.ts register|records|keeper [--loop]|read");
   do {
     await run();
-    if (loop) await new Promise((r) => setTimeout(r, 30_000));
+    if (loop) await sleep(30_000);
   } while (loop);
 }
-
-export { labelhash };
