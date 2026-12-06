@@ -7,6 +7,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { useEffect, useState } from "react";
+import Depot from "./Depot";
 import { AgentBad, AgentGood, Recruiter, Underwriter, type Beat, type Gag } from "./Characters";
 import type { Job, Spread } from "@credenza/shared";
 
@@ -165,11 +166,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
       <Html><span /></Html>
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 10, 6]} intensity={1.4} castShadow />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[40, 20]} />
-        <meshStandardMaterial color="#0d1330" />
-      </mesh>
-      <gridHelper args={[40, 40, "#1f2a5c", "#141b40"]} position={[0, 0.01, 0]} />
+      <Depot />
       {/* conveyor */}
       <mesh position={[0, 0.06, 1.6]}>
         <boxGeometry args={[15, 0.1, 0.5]} />
@@ -255,7 +252,7 @@ export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]
     <div className="scene">
       <Canvas shadows camera={{ position: [0, 6, 17], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 2.2, 0)}>
         <color attach="background" args={[C.bg]} />
-        <fog attach="fog" args={[C.bg, 20, 38]} />
+        <fog attach="fog" args={[C.bg, 22, 46]} />
         <Mover to={[shift, 0, 0]} speed={2.5}>
           <Scene {...props} />
         </Mover>
