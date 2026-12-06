@@ -1,0 +1,31 @@
+name: deploy-web
+# Builds the static dashboard and ships it to S3 + CloudFront (https://goon4.site).
+# Secrets: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY (IAM user credenza-web-deployer)
+# Vars:    AWS_REGION, S3_BUCKET, CLOUDFRONT_DISTRIBUTION_ID
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "shared/**", ".github/workflows/deploy-web.yml"]
+  workflow_dispatch:
+concurrency: { group: deploy-web, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build
+        env: { NEXT_PUBLIC_MARKET: hedera }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.AWS_REGION }}
+      # market.json changes after every demo run: never cache it
+      - run: |
+          aws s3 sync web/out s3://${{ vars.S3_BUCKET }} --delete --exclude market.json --cache-control "public,max-age=300"
+          aws s3 cp web/out/market.json s3://${{ vars.S3_BUCKET }}/market.json --cache-control "no-cache"
+          aws cloudfront create-invalidation --distribution-id ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }} --paths "/*"
