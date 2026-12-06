@@ -7,8 +7,6 @@
  */
 import {
   AccountCreateTransaction,
-  AccountId,
-  Client,
   Hbar,
   PrivateKey,
   TopicCreateTransaction,
@@ -24,16 +22,10 @@ import {
   actorAddress,
   env,
   keyVar,
+  operatorClient,
   requireEnv,
   upsertEnv,
 } from "../src/config";
-
-export function operatorClient(): { client: Client; operatorId: AccountId; operatorKey: PrivateKey } {
-  const operatorId = AccountId.fromString(requireEnv("HEDERA_OPERATOR_ID"));
-  const operatorKey = PrivateKey.fromStringECDSA(requireEnv("HEDERA_OPERATOR_KEY").replace(/^0x/, ""));
-  const client = Client.forTestnet().setOperator(operatorId, operatorKey);
-  return { client, operatorId, operatorKey };
-}
 
 async function mirrorBalance(accountId: string): Promise<number> {
   const res = await fetch(`${MIRROR_URL}/accounts/${accountId}`);

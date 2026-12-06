@@ -6,19 +6,16 @@
  */
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { Client, PrivateKey, AccountId } from "@hashgraph/sdk";
-import { privateKeyToAccount } from "viem/accounts";
 import type { Hex } from "viem";
-import { ACTORS, HASHSCAN, ROOT, actorAddress, actorKey, env, operatorKey, requireEnv, upsertEnv, type Actor } from "./config";
-import { HederaMarketClient, publicClient, toTinybars } from "./market/hedera";
+import {
+  ACTORS, FUNDING_TARGET, HASHSCAN, ROOT, actorAddress, actorKey, env, operatorClient, operatorKey, requireEnv, upsertEnv,
+} from "./config";
+import { HederaMarketClient, publicClient, toTinybars, walletFor } from "./market/hedera";
 import { marketAbi, marketBytecode } from "./market/abi";
 import { MockMarket } from "./market/mock";
 import { HcsDecisionLogger } from "./hcs";
 import { runStory, seedStartingState, PROVIDERS, type StoryClients, type StoryRound } from "./story";
 import type { DecisionLogger } from "./bot";
-import { createWalletClient, http } from "viem";
-import { hederaTestnet } from "viem/chains";
-import { RPC_URL } from "./config";
 
 const OUT = resolve(ROOT, "apps/web/public/market.json");
 
@@ -33,9 +30,7 @@ function printTrace(trace: StoryRound[]) {
 }
 
 async function runMock() {
-  const market = new MockMarket({
-    balances: { hirer: 30, "agent-good": 50, "agent-bad": 50, bot: 60 },
-  });
+  const market = new MockMarket({ balances: { ...FUNDING_TARGET } });
   const clients: StoryClients = {
     hirer: market.clientFor("hirer"),
     agentGood: market.clientFor("agent-good"),
@@ -56,7 +51,7 @@ async function reclaim(address: Hex) {
   const opts = { address, names: names() };
   const bot = new HederaMarketClient(actorKey("bot"), opts);
   for (const p of PROVIDERS) {
-    const client = new HederaMarketClient(actorKey(p as Actor), opts);
+    const client = new HederaMarketClient(actorKey(p), opts);
     if ((await bot.getSpread(p)).firstLoss > 0) await client.withdrawFirstLoss().catch(() => {});
     if ((await bot.backingOf(p, bot.account.address)) > 0) await bot.requestWithdraw(p).catch(() => {});
   }
@@ -64,13 +59,12 @@ async function reclaim(address: Hex) {
 }
 
 async function deploy(): Promise<Hex> {
-  const key = operatorKey();
-  const wallet = createWalletClient({ account: privateKeyToAccount(key), chain: hederaTestnet, transport: http(RPC_URL()) });
+  const wallet = walletFor(operatorKey());
   const pub = publicClient();
   const hash = await wallet.deployContract({
     abi: marketAbi,
     bytecode: marketBytecode,
-    args: [toTinybars(1), privateKeyToAccount(key).address],
+    args: [toTinybars(1), wallet.account.address],
   });
   const receipt = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
   if (!receipt.contractAddress) throw new Error(`deploy ${hash} has no contract address`);
@@ -94,9 +88,7 @@ async function runHedera() {
     bot: new HederaMarketClient(actorKey("bot"), opts),
   };
 
-  const opId = AccountId.fromString(requireEnv("HEDERA_OPERATOR_ID"));
-  const opKey = PrivateKey.fromStringECDSA(requireEnv("HEDERA_OPERATOR_KEY").replace(/^0x/, ""));
-  const hcs = Client.forTestnet().setOperator(opId, opKey);
+  const { client: hcs } = operatorClient();
   const topicId = requireEnv("HCS_TOPIC_ID");
   const logger = new HcsDecisionLogger(hcs, topicId);
 

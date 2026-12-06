@@ -138,7 +138,7 @@ function SpreadTable({
           </tr>
         )}
         {[...(spreads ?? [])]
-          .sort((a, b) => a.bps - b.bps)
+          .sort((a, b) => a.bps - b.bps || a.provider.localeCompare(b.provider))
           .map((s, i) => {
             const d = delta[s.provider];
             return (

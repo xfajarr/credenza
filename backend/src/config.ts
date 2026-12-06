@@ -3,6 +3,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config as loadDotenv } from "dotenv";
 import { privateKeyToAccount } from "viem/accounts";
+import { AccountId, Client, PrivateKey } from "@hashgraph/sdk";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const ROOT = resolve(here, "../..");
@@ -42,6 +43,13 @@ export function operatorKey(): `0x${string}` {
   return hex(requireEnv("HEDERA_OPERATOR_KEY"));
 }
 
+/** Hedera SDK client paying as the operator account (setup, HCS writes). */
+export function operatorClient(): { client: Client; operatorId: AccountId; operatorKey: PrivateKey } {
+  const operatorId = AccountId.fromString(requireEnv("HEDERA_OPERATOR_ID"));
+  const operatorKey = PrivateKey.fromStringECDSA(requireEnv("HEDERA_OPERATOR_KEY").replace(/^0x/, ""));
+  return { client: Client.forTestnet().setOperator(operatorId, operatorKey), operatorId, operatorKey };
+}
+
 export function actorKey(actor: Actor): `0x${string}` {
   return hex(requireEnv(keyVar(actor)));
 }
@@ -51,7 +59,6 @@ export function actorAddress(actor: Actor): `0x${string}` {
 }
 
 export const RPC_URL = () => env("HEDERA_TESTNET_RPC") ?? "https://testnet.hashio.io/api";
-export const CHAIN_ID = () => Number(env("HEDERA_CHAIN_ID") ?? 296);
 export const MIRROR_URL = "https://testnet.mirrornode.hedera.com/api/v1";
 export const HASHSCAN = "https://hashscan.io/testnet";
 

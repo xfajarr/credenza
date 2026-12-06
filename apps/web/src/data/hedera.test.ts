@@ -17,13 +17,11 @@ describe("live market decoding", () => {
 
   it("maps each contract status to its name", () => {
     const names = { "0x00000000000000000000000000000000000000aa": "hirer", "0x00000000000000000000000000000000000000bb": "agent-bad" };
-    const statuses = [0, 1, 2, 3].map((s) => {
-      const hex = `0x${addr("0xaa")}${addr("0xbb")}${w(2e8)}${w(1000)}${w(7)}${w(8)}${w(s)}${w(1)}`;
-      return decodeJob(0, hex, names).status;
-    });
-    expect(statuses).toEqual(["open", "submitted", "passed", "failed"]);
-    const job = decodeJob(0, `0x${addr("0xaa")}${addr("0xbb")}${w(2e8)}${w(1000)}${w(7)}${w(8)}${w(3)}${w(1)}`, names);
-    expect(job).toMatchObject({ hirer: "hirer", provider: "agent-bad", amount: 2 });
+    const jobs = [0, 1, 2, 3].map((s) =>
+      decodeJob(0, `0x${addr("0xaa")}${addr("0xbb")}${w(2e8)}${w(1000)}${w(7)}${w(8)}${w(s)}${w(1)}`, names),
+    );
+    expect(jobs.map((j) => j.status)).toEqual(["open", "submitted", "passed", "failed"]);
+    expect(jobs[0]).toMatchObject({ hirer: "hirer", provider: "agent-bad", amount: 2 });
   });
 
   it("reads a spread in HBAR", () => {
@@ -58,6 +56,11 @@ describe("polling", () => {
   it("records a rise in agent-bad's spread and none for agent-good", () => {
     const s = applyPoll(applyPoll(initialLive, data(200, 250), 1), data(1110, 250), 2);
     expect(s.delta).toEqual({ "agent-bad": { from: 200, to: 1110 } });
+  });
+
+  it("returns the same state when a poll brings nothing new, so the page does not re-render", () => {
+    const first = applyPoll(initialLive, data(200, 250), 1);
+    expect(applyPoll(first, data(200, 250), 2)).toBe(first);
   });
 
   it("keeps the last data and marks it stale when a poll fails", () => {

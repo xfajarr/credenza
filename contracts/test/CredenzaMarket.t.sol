@@ -61,8 +61,6 @@ contract CredenzaMarketTest is Test {
         vm.deal(bot, 100 * UNIT);
     }
 
-    // ---- helpers ----
-
     function _stakeFirstLoss(address p, uint256 amt) internal {
         vm.prank(p);
         market.stakeFirstLoss{value: amt}();
@@ -90,8 +88,6 @@ contract CredenzaMarketTest is Test {
     function _spread(address p) internal view returns (uint256 bps) {
         (bps,,,) = market.getSpread(p);
     }
-
-    // ---- failed job ----
 
     function test_failedJob_refundsAndCompensatesFromFirstLoss() public {
         _stakeFirstLoss(bad, 20 * UNIT);
@@ -160,13 +156,10 @@ contract CredenzaMarketTest is Test {
         assertEq(address(market).balance, 0);
     }
 
-    // ---- passed job ----
-
     function test_passedJob_paysProviderMinusPremiumToUnderwriter() public {
         _stakeFirstLoss(good, 10 * UNIT);
         _back(good, 10 * UNIT);
-        uint256 bps = _spread(good); // 300 - 50 = 250
-        assertEq(bps, 250);
+        assertEq(_spread(good), 250);
         uint256 id = _runToResult(good, 4 * UNIT, true);
         uint256 before = good.balance;
 
@@ -183,8 +176,6 @@ contract CredenzaMarketTest is Test {
         market.settle(id);
         assertEq(good.balance - before, 4 * UNIT);
     }
-
-    // ---- spread ----
 
     function test_spread_ordersByRiskAndJumpsAfterFailAndWithdraw() public {
         _stakeFirstLoss(bad, 20 * UNIT);
@@ -213,8 +204,6 @@ contract CredenzaMarketTest is Test {
         (,,, uint256 fails) = market.getSpread(bad);
         assertEq(fails, 0);
     }
-
-    // ---- access and lifecycle ----
 
     function test_postResult_onlyRunner() public {
         uint256 id = _job(bad, 1 * UNIT);
@@ -276,8 +265,6 @@ contract CredenzaMarketTest is Test {
         market.createJob{value: UNIT}(bad, uint64(block.timestamp + 1 hours), TEST_HASH);
     }
 
-    // ---- withdrawals ----
-
     function test_underwriterWithdraw_returnsBacking() public {
         _back(bad, 10 * UNIT);
         uint256 before = bot.balance;
@@ -300,8 +287,6 @@ contract CredenzaMarketTest is Test {
         market.withdrawFirstLoss();
         assertEq(bad.balance - before, 5 * UNIT);
     }
-
-    // ---- reentrancy ----
 
     function test_reenteringHirerCannotSettleTwice() public {
         Reenterer r = new Reenterer(market);

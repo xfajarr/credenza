@@ -41,6 +41,14 @@ export async function waitForBlock(pub: PublicClient, block: bigint, timeoutMs =
   }
 }
 
+export function walletFor(key: Hex) {
+  return createWalletClient({
+    account: privateKeyToAccount(key),
+    chain: hederaTestnet,
+    transport: http(RPC_URL(), { retryCount: 4, timeout: 60_000 }),
+  });
+}
+
 export interface HederaMarketOptions {
   address: Hex;
   /** Name → EVM address for every actor that can appear as hirer or provider. */
@@ -65,13 +73,9 @@ export class HederaMarketClient implements MarketClient {
 
   constructor(key: Hex, opts: HederaMarketOptions) {
     this.address = opts.address;
-    this.account = privateKeyToAccount(key);
+    this.wallet = walletFor(key);
+    this.account = this.wallet.account;
     this.pub = opts.pub ?? publicClient();
-    this.wallet = createWalletClient({
-      account: this.account,
-      chain: hederaTestnet,
-      transport: http(RPC_URL(), { retryCount: 4, timeout: 60_000 }),
-    });
     this.byName = opts.names;
     this.byAddress = Object.fromEntries(Object.entries(opts.names).map(([n, a]) => [a.toLowerCase(), n]));
   }
@@ -119,9 +123,7 @@ export class HederaMarketClient implements MarketClient {
           HederaMarketClient.jobTx.set(`${this.address}:${id}`, receipt.transactionHash);
           return id;
         }
-      } catch {
-        // not one of ours
-      }
+      } catch {}
     }
     throw new Error(`createJob ${receipt.transactionHash} emitted no JobCreated`);
   }

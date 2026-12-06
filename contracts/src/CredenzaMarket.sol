@@ -28,7 +28,6 @@ contract CredenzaMarket {
         bool settled;
     }
 
-    // Spread formula, in basis points.
     uint256 public constant BASE_BPS = 300;
     uint256 public constant FIRST_LOSS_BPS_PER_UNIT = 5;
     uint256 public constant MAX_FIRST_LOSS_DISCOUNT = 200;
@@ -74,8 +73,6 @@ contract CredenzaMarket {
         UNIT = unit;
         runner = runner_;
     }
-
-    // ---------------------------------------------------------------- jobs
 
     function createJob(address provider, uint64 deadline, bytes32 testHash) external payable returns (uint256 id) {
         if (msg.value == 0) revert ZeroAmount();
@@ -138,14 +135,11 @@ contract CredenzaMarket {
             _send(j.hirer, refunded);
         } else {
             if (block.timestamp <= j.deadline) revert NotSettleable();
-            // Expired without a result: status stays open/submitted, so it never counts as a failure.
             j.settled = true;
             emit Settled(id, j.amount, 0);
             _send(j.hirer, j.amount);
         }
     }
-
-    // ---------------------------------------------------------------- stakes
 
     function stakeFirstLoss() external payable {
         if (msg.value == 0) revert ZeroAmount();
@@ -183,8 +177,6 @@ contract CredenzaMarket {
         _send(msg.sender, amount);
     }
 
-    // ---------------------------------------------------------------- views
-
     function jobCount() external view returns (uint256) {
         return _jobs.length;
     }
@@ -209,8 +201,6 @@ contract CredenzaMarket {
         if (discount > MAX_FIRST_LOSS_DISCOUNT) discount = MAX_FIRST_LOSS_DISCOUNT;
         bps = BASE_BPS - discount + FAIL_BPS * recentFails + (backing == 0 ? NO_BACKING_BPS : 0);
     }
-
-    // ---------------------------------------------------------------- internals
 
     function _recordOutcome(address provider, bool passed) internal {
         uint8 i = _nextOutcome[provider];

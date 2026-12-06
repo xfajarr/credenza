@@ -16,9 +16,9 @@ export interface LiveState {
 
 export const initialLive: LiveState = { delta: {}, stale: false };
 
-/** Folds one poll result into the state. A failed poll keeps the last data and marks it stale. */
 export function applyPoll(prev: LiveState, result: LiveData | Error, now: number): LiveState {
   if (result instanceof Error) return { ...prev, stale: true, error: result.message };
+  if (!prev.stale && prev.data && JSON.stringify(prev.data) === JSON.stringify(result)) return prev;
   const delta = { ...prev.delta };
   for (const s of result.spreads) {
     const before = prev.data?.spreads.find((p) => p.provider === s.provider);
@@ -32,21 +32,23 @@ export function useLiveMarket(enabled: boolean): LiveState {
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
-    let cfg: MarketConfig | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    // Each poll is scheduled after the previous one finishes, and re-reads /market.json
+    // so an open dashboard follows a fresh demo deploy.
     const poll = async () => {
       try {
-        cfg ??= await loadConfig();
+        const cfg: MarketConfig = await loadConfig();
         const data = await fetchLive(cfg);
-        if (!cancelled) setState((s) => applyPoll({ ...s, config: cfg }, data, Date.now()));
+        if (!cancelled) setState((s) => applyPoll(s.config?.market === cfg.market ? s : { ...s, config: cfg }, data, Date.now()));
       } catch (err) {
         if (!cancelled) setState((s) => applyPoll(s, err instanceof Error ? err : new Error(String(err)), Date.now()));
       }
+      if (!cancelled) timer = setTimeout(poll, POLL_MS);
     };
     poll();
-    const id = setInterval(poll, POLL_MS);
     return () => {
       cancelled = true;
-      clearInterval(id);
+      clearTimeout(timer);
     };
   }, [enabled]);
   return state;

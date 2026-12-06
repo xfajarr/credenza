@@ -71,9 +71,7 @@ export function decodeMessages(
     try {
       const d = JSON.parse(atob(m.message)) as BotDecision;
       if (d?.t === "decision" && d.provider && d.action) out.push({ ...d, sequence: m.sequence_number });
-    } catch {
-      // not JSON: skip
-    }
+    } catch {}
   }
   return out.sort((a, b) => a.sequence - b.sequence);
 }
@@ -116,14 +114,14 @@ export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
     Promise.all(providers.map((p) => call(cfg.market, SEL.getSpread + pad(cfg.actors[p]!)))),
     call(cfg.market, SEL.jobCount),
     getJson<{ logs: { topics: string[]; transaction_hash: string }[] }>(
-      `${MIRROR}/contracts/${cfg.market}/results/logs?order=asc&limit=100`,
+      `${MIRROR}/contracts/${cfg.market}/results/logs?order=desc&limit=100`,
     ),
     getJson<{ messages: { sequence_number: number; message: string }[] }>(
       `${MIRROR}/topics/${cfg.topicId}/messages?order=desc&limit=25`,
     ),
   ]);
   const count = Number(BigInt(countHex));
-  const tx = jobTxHashes(logs.logs);
+  const tx = jobTxHashes([...logs.logs].reverse());
   const jobHex = await Promise.all(Array.from({ length: count }, (_, i) => call(cfg.market, SEL.getJob + pad(BigInt(i)))));
   return {
     spreads: providers.map((p, i) => decodeSpread(p, spreadHex[i]!)),
