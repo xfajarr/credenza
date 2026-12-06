@@ -6,6 +6,7 @@ import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
 import { MODE, useLiveMarket, type LiveState } from "../data/source";
 import EnsPanel from "./EnsPanel";
+import FactoryView, { C } from "./Scene";
 import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };
@@ -21,11 +22,16 @@ export default function App() {
   const decisions: Decision[] | undefined = isLive ? live.data?.decisions : [...mock.decisions].reverse();
   const loading = isLive && !live.data;
 
+  const latest = jobs?.[0];
+  const payouts = jobs?.filter((j) => j.status === "failed").length ?? 0;
+  const sorted = [...(spreads ?? [])].sort((a, b) => a.bps - b.bps || a.provider.localeCompare(b.provider));
+
   return (
     <main>
       <header>
-        <h1>Credenza</h1>
-        <p>Every agent has a price for its risk. Hirers read the price, not a rating.</p>
+        <div className="brand">
+          <span className="logo">◢</span> Credenza <span className="sep">|</span> <span className="dim">Agent CDS</span>
+        </div>
         <div className="controls">
           {isLive ? (
             <LiveBar live={live} />
@@ -34,62 +40,88 @@ export default function App() {
               <span className="badge">MOCK DATA</span>
               {step < STEP_LABELS.length ? (
                 <button onClick={() => { setMock((s) => nextStep(s, step)); setStep((n) => n + 1); }}>
-                  {STEP_LABELS[step]} →
+                  {step + 1}/{STEP_LABELS.length} · {STEP_LABELS[step]} →
                 </button>
               ) : (
-                <button onClick={() => { setMock(initialState()); setStep(0); }}>Reset</button>
+                <button onClick={() => { setMock(initialState()); setStep(0); }}>Replay</button>
               )}
             </>
           )}
         </div>
       </header>
+      <p className="tagline">Every agent has a price for its risk. Hirers read the price, not a rating.</p>
 
-      <section>
-        <h2>Agents: price of cover (spread)</h2>
-        <SpreadTable spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />
-        <p className="muted small">
-          spread = 3% − first-loss discount (0.05% per HBAR, max 2%) + 4% per failure in the last 3 jobs + 5% if no
-          underwriter backs the agent. The hirer hires the cheapest.
-        </p>
-      </section>
+      <div className="hero">
+        {loading && <div className="hero-card dim">Loading Hedera…</div>}
+        {sorted.map((s, i) => {
+          const d = isLive ? live.delta[s.provider] : undefined;
+          return (
+            <div key={s.provider} className={`hero-card ${s.bps > 500 ? "risky" : "safe"}`}>
+              <div className="hero-name">{s.provider} {i === 0 && <span className="pick">hired next</span>}</div>
+              <div className="hero-num">{(s.bps / 100).toFixed(2)}%</div>
+              <div className="hero-sub">
+                {d ? <span className="delta">{(d.from / 100).toFixed(2)}% → {(d.to / 100).toFixed(2)}%</span> : "spread · price of cover"}
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-      <EnsPanel />
+      <div className="layout">
+        <div className="left">
+          <FactoryView spreads={spreads ?? []} job={latest} payouts={payouts} />
+          <div className="legend">
+            <span><i style={{ background: C.cyan }} /> trusted / first-loss stake</span>
+            <span><i style={{ background: C.coral }} /> risky / payout</span>
+            <span><i style={{ background: C.violet }} /> underwriter backing</span>
+            <span>column height = spread</span>
+          </div>
+          <section className="card">
+            <h2>Agents</h2>
+            <SpreadTable spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />
+            <p className="muted small">
+              spread = 3% − first-loss discount (0.05% per HBAR, max 2%) + 4% per failure in the last 3 jobs + 5% if no
+              underwriter backs the agent. The hirer hires the cheapest.
+            </p>
+          </section>
+          <section className="card">
+            <h2>Jobs</h2>
+            {loading ? <p className="muted">Loading…</p> : !jobs?.length && <p className="muted">No jobs yet.</p>}
+            <ul className="feed">
+              {jobs?.map((j) => <JobRow key={j.id} job={j} live={isLive} />)}
+            </ul>
+          </section>
+        </div>
 
-      <div className="cols">
-        <section>
-          <h2>Jobs</h2>
-          {loading ? <p className="muted">Loading…</p> : !jobs?.length && <p className="muted">No jobs yet.</p>}
-          <ul className="feed">
-            {jobs?.map((j) => <JobRow key={j.id} job={j} live={isLive} />)}
-          </ul>
-        </section>
-
-        <section>
-          <h2>Underwriter bot (HCS)</h2>
-          {loading ? (
-            <p className="muted">Loading…</p>
-          ) : (
-            !decisions?.length && <p className="muted">No decisions yet.</p>
-          )}
-          <ul className="feed">
-            {decisions?.map((d) => (
-              <li key={d.sequence ?? `${d.ts}-${d.provider}-${d.action}`}>
-                <span className={`action ${d.action}`}>{d.action}</span> <span>{d.provider}</span>
-                <span className="muted"> {d.reason}</span>
-                {d.sequence !== undefined && live.config && (
-                  <a
-                    className="muted"
-                    href={`${HASHSCAN}/topic/${live.config.topicId}/message/${d.sequence}`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    #{d.sequence}
-                  </a>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <aside className="rail">
+          <section className="card">
+            <h2>Underwriter bot · Hedera HCS</h2>
+            {loading ? (
+              <p className="muted">Loading…</p>
+            ) : (
+              !decisions?.length && <p className="muted">No decisions yet.</p>
+            )}
+            <ul className="feed">
+              {decisions?.map((d) => (
+                <li key={d.sequence ?? `${d.ts}-${d.provider}-${d.action}`}>
+                  <span className={`action ${d.action}`}>{d.action}</span> <b>{d.provider}</b>
+                  <span className="muted"> {d.reason}</span>
+                  {d.sequence !== undefined && live.config && (
+                    <a
+                      className="small"
+                      href={`${HASHSCAN}/topic/${live.config.topicId}/message/${d.sequence}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      #{d.sequence} ↗
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+          <div className="card"><EnsPanel /></div>
+        </aside>
       </div>
     </main>
   );
