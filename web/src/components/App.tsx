@@ -5,6 +5,7 @@ import type { BotDecision, Job, Spread } from "@credenza/shared";
 import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
 import { MODE, useLiveMarket, type LiveState } from "../data/source";
+import EnsPanel from "./EnsPanel";
 import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };
@@ -51,6 +52,8 @@ export default function App() {
           underwriter backs the agent. The hirer hires the cheapest.
         </p>
       </section>
+
+      <EnsPanel />
 
       <div className="cols">
         <section>
