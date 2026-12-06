@@ -56,8 +56,13 @@ fn schema() -> Value {
 
 /// Which API the reasoning step talks to.
 enum Backend {
-    /// Claude Messages API (ANTHROPIC_API_KEY).
-    Anthropic { key: String },
+    /// Claude Messages API: api.anthropic.com (ANTHROPIC_API_KEY), or a compatible proxy
+    /// (LLM_BASE_URL + LLM_API_KEY with LLM_API=anthropic).
+    Anthropic {
+        url: String,
+        key: String,
+        native: bool,
+    },
     /// Any OpenAI-compatible `/chat/completions` server (LLM_BASE_URL, optional LLM_API_KEY),
     /// e.g. a self-hosted model.
     OpenAi {
@@ -94,23 +99,40 @@ impl Llm {
     /// None when neither is set: the agent then runs on rules alone.
     pub fn from_env() -> Option<Self> {
         use crate::config::env;
-        let (backend, default_model) = if let Some(base) = env("LLM_BASE_URL") {
-            let json_mode = env("LLM_JSON_MODE").is_some_and(|v| v != "0");
-            (
-                Backend::OpenAi {
-                    base: base.trim_end_matches('/').to_string(),
-                    key: env("LLM_API_KEY"),
-                    json_mode,
-                },
-                None,
-            )
-        } else {
-            (
-                Backend::Anthropic {
-                    key: env("ANTHROPIC_API_KEY")?,
-                },
-                Some(DEFAULT_MODEL),
-            )
+        let (backend, default_model) = match env("LLM_BASE_URL") {
+            Some(base) => {
+                let base = base.trim_end_matches('/').to_string();
+                let key = env("LLM_API_KEY");
+                if env("LLM_API").as_deref() == Some("anthropic") {
+                    let backend = Backend::Anthropic {
+                        url: format!("{base}/messages"),
+                        key: key?,
+                        native: false,
+                    };
+                    (backend, None)
+                } else {
+                    let json_mode = env("LLM_JSON_MODE").is_some_and(|v| v != "0");
+                    (
+                        Backend::OpenAi {
+                            base,
+                            key,
+                            json_mode,
+                        },
+                        None,
+                    )
+                }
+            }
+            None => {
+                let key = env("ANTHROPIC_API_KEY")?;
+                (
+                    Backend::Anthropic {
+                        url: API_URL.into(),
+                        key,
+                        native: true,
+                    },
+                    Some(DEFAULT_MODEL),
+                )
+            }
         };
         let model = env("UNDERWRITER_MODEL").or(default_model.map(String::from))?;
         let http = reqwest::Client::builder()
@@ -126,7 +148,9 @@ impl Llm {
 
     pub async fn propose(&self, view: &MarketView) -> Result<Vec<Proposal>> {
         let text = match &self.backend {
-            Backend::Anthropic { key } => self.anthropic(key, view).await?,
+            Backend::Anthropic { url, key, native } => {
+                self.anthropic(url, key, *native, view).await?
+            }
             Backend::OpenAi {
                 base,
                 key,
@@ -139,20 +163,35 @@ impl Llm {
         parse_llm(&text)
     }
 
-    async fn anthropic(&self, key: &str, view: &MarketView) -> Result<String> {
-        let body = json!({
+    async fn anthropic(
+        &self,
+        url: &str,
+        key: &str,
+        native: bool,
+        view: &MarketView,
+    ) -> Result<String> {
+        let mut body = json!({
             "model": self.model,
             "max_tokens": 4000,
-            "system": system_prompt(),
-            "output_config": {
-                "effort": "low",
-                "format": {"type": "json_schema", "schema": schema()}
-            },
             "messages": [{"role": "user", "content": user_prompt(view)?}]
         });
+        if native {
+            body["system"] = json!(system_prompt());
+            body["output_config"] = json!({
+                "effort": "low",
+                "format": {"type": "json_schema", "schema": schema()}
+            });
+        } else {
+            // A compatible proxy may not support structured outputs: schema goes in the prompt.
+            body["system"] = json!(format!(
+                "{}\n\nReply with only a JSON object matching this schema, no other text:\n{}",
+                system_prompt(),
+                schema()
+            ));
+        }
         let res = self
             .http
-            .post(API_URL)
+            .post(url)
             .header("x-api-key", key)
             .header("anthropic-version", "2023-06-01")
             .json(&body)
