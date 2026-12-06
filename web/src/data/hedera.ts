@@ -1,5 +1,15 @@
 import type { BotDecision, Job, JobStatus, Spread } from "@credenza/shared";
 
+/** HCS decision as logged by the underwriter. Extra fields come from the Rust agent; older messages lack them. */
+export type Decision = BotDecision & {
+  sequence: number;
+  amount?: number;
+  confidence?: number;
+  by?: "llm" | "rule" | "guardrail";
+  model?: string;
+  inputs?: string;
+};
+
 // Live reads of CredenzaMarket on Hedera testnet, without a client library: every view
 // the dashboard needs returns static words, so calls are hand-encoded eth_calls.
 
@@ -30,7 +40,7 @@ export interface MarketConfig {
 export interface LiveData {
   spreads: Spread[];
   jobs: Job[];
-  decisions: (BotDecision & { sequence: number })[];
+  decisions: Decision[];
 }
 
 const word = (hex: string, i: number) => BigInt(`0x${hex.slice(2 + i * 64, 2 + (i + 1) * 64)}`);
@@ -67,8 +77,8 @@ export function decodeJob(id: number, hex: string, names: Record<string, string>
 /** Topic messages from the mirror node (base64 JSON). Messages that are not bot decisions are skipped. */
 export function decodeMessages(
   messages: { sequence_number: number; message: string }[],
-): (BotDecision & { sequence: number })[] {
-  const out: (BotDecision & { sequence: number })[] = [];
+): Decision[] {
+  const out: Decision[] = [];
   for (const m of messages) {
     try {
       const d = JSON.parse(atob(m.message)) as BotDecision;
@@ -119,7 +129,7 @@ export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
       `${MIRROR}/contracts/${cfg.market}/results/logs?order=desc&limit=100`,
     ),
     getJson<{ messages: { sequence_number: number; message: string }[] }>(
-      `${MIRROR}/topics/${cfg.topicId}/messages?order=desc&limit=25${cfg.deployedAt ? `&timestamp=gte:${cfg.deployedAt}` : ""}`,
+      `${MIRROR}/topics/${cfg.topicId}/messages?order=desc&limit=100${cfg.deployedAt ? `&timestamp=gte:${cfg.deployedAt}` : ""}`,
     ),
   ]);
   const count = Number(BigInt(countHex));
