@@ -138,8 +138,8 @@ contract CredenzaMarket {
             _send(j.hirer, refunded);
         } else {
             if (block.timestamp <= j.deadline) revert NotSettleable();
+            // Expired without a result: status stays open/submitted, so it never counts as a failure.
             j.settled = true;
-            j.status = Status.Failed;
             emit Settled(id, j.amount, 0);
             _send(j.hirer, j.amount);
         }

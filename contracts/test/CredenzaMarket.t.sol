@@ -259,6 +259,9 @@ contract CredenzaMarketTest is Test {
         assertEq(fl, 20 * UNIT);
         assertEq(backing, 10 * UNIT);
         assertEq(fails, 0);
+        CredenzaMarket.Job memory j = market.getJob(id);
+        assertEq(uint8(j.status), uint8(CredenzaMarket.Status.Open), "expired is not a failure");
+        assertTrue(j.settled);
     }
 
     function test_createJob_rejectsShortDeadline() public {
