@@ -24,3 +24,7 @@ Host the dashboard, record the video from a fresh `MARKET=hedera` demo run, writ
 - Info moved to floating HUD panels (dock tabs: Agents, Jobs, Bot log, ENS). ENS tab shows ENSv2 names, derived active/pruned, EAC note (keeper can only write cds.spread) with resolver link.
 - Palette midnight/cyan/violet/coral, fonts Oxanium + Barlow + IBM Plex Mono, icon set from Codex (`web/src/components/icons.tsx`).
 - Static export verified (`out/` served locally, live mode renders).
+
+## Hosting (19:02 WIB)
+- LIVE: https://zexoverz.github.io/credenza-demo/ (GitHub Pages, live Hedera mode). AWS workflow blocked (account out of credit).
+- Redeploy: `web/scripts/deploy-pages.sh` (run after each demo run so market.json is current). Use this URL for ENS `url` record / submission.
