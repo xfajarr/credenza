@@ -58,6 +58,14 @@ export default function App() {
   const payouts = jobs?.filter((j) => j.status === "failed").length ?? 0;
   const sorted = [...(spreads ?? [])].sort((a, b) => a.bps - b.bps || a.provider.localeCompare(b.provider));
 
+  // phones/tablets in portrait: panel becomes a bottom sheet, scene stays centred
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 900px)");
+    const on = () => setNarrow(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   const [tab, setTab] = useState<Tab | null>(() => (new URLSearchParams(window.location.search).get("agent") ? null : "agents"));
   // ?agent=agent-bad deep-links straight to a profile
   const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(window.location.search).get("agent"));
@@ -68,8 +76,8 @@ export default function App() {
   ];
 
   return (
-    <main className="hud">
-      <FactoryView spreads={spreads ?? []} job={latest} jobs={jobs ?? []} payouts={payouts} shift={tab || selected ? -3.4 : 0} onSelect={pick} selected={selected} />
+    <main className={`hud${tab || selected ? " sheet" : ""}`}>
+      <FactoryView spreads={spreads ?? []} job={latest} jobs={jobs ?? []} payouts={payouts} shift={(tab || selected) && !narrow ? -3.4 : 0} onSelect={pick} selected={selected} />
 
       <header className="topbar">
         <div className="brand">

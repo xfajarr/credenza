@@ -248,3 +248,41 @@ button { color: #fff; }
 .dmeta .inputs[open] { display: block; flex-basis: 100%; }
 .dmeta .inputs code { display: block; margin-top: 3px; padding: 4px 6px; background: #f1f4fc; border-radius: 4px; white-space: pre-wrap; word-break: break-word; }
 .howto { font-size: 11px; color: var(--dim); margin: -4px 0 8px; }
+/* ---------- responsive: tablet + phone ---------- */
+@media (max-width: 900px) {
+  .topbar { padding: 10px 12px; gap: 8px; }
+  .brand { font-size: 20px; }
+  .brand small, .brand .sub, .topbar .tagline { display: none; }
+  .hud .hero { top: 58px; left: 12px; right: 12px; flex-direction: row; gap: 8px; }
+  .hud .hero-card { flex: 1; min-width: 0; padding: 8px 10px; }
+  .hud .hero-num { font-size: 26px; }
+  .hud .hero-sub a, .hud .hero-label { font-size: 10px; }
+  .panel { top: auto; left: 8px; right: 8px; bottom: 72px; width: auto; height: min(52vh, 560px); border-radius: 14px; }
+  .dock { bottom: 12px; }
+  .hint { display: none; }
+  .caption { bottom: calc(72px + min(52vh, 560px) + 8px); max-width: calc(100vw - 24px); padding: 8px 12px; }
+  .ahead { font-size: 9px; }
+  .tipbox { width: min(280px, 80vw); }
+}
+@media (max-width: 520px) {
+  .brand { font-size: 17px; }
+  .hud .hero-card .hero-sub { display: none; }
+  .hud .hero-num { font-size: 22px; }
+  .story-btn { padding: 5px 9px; font-size: 10px; }
+  .astats { gap: 6px; }
+  .others { flex-direction: column; }
+  .dock button { padding: 8px 12px; }
+  .caption span { font-size: 12px; }
+}
+@media (max-width: 900px) { .brand .dim { display: none; } }
+@media (max-width: 900px) {
+  .topbar { flex-wrap: nowrap; }
+  .topbar .controls { display: flex; gap: 6px; align-items: center; flex: none; }
+  .hud .hero { display: none; }
+  .hud .scene { top: 0; }
+  .hud.sheet .scene { bottom: calc(min(52vh, 560px) + 60px); }
+}
+@media (max-width: 520px) {
+  .livebar .badge { padding: 5px 8px; font-size: 10px; letter-spacing: .04em; }
+  .brand .word { font-size: 16px; }
+}

@@ -3,7 +3,7 @@
 // "Glass Core Exchange": recruiter, agents and underwriter in bays around a glass test core.
 // Everything is a procedural primitive and is driven only by the market state passed in.
 import { useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -376,11 +376,25 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
   );
 }
 
+/** Pull the camera back on narrow/portrait screens so the whole street (about 16 units) stays in frame. */
+function FitCamera() {
+  const { camera, size } = useThree();
+  useEffect(() => {
+    const aspect = size.width / size.height;
+    const z = 17 * Math.max(1, 1.75 / aspect);
+    camera.position.set(0, 5 + (z - 17) * 0.25, z);
+    camera.lookAt(0, 3 - (z - 17) * 0.06, 0);
+    camera.updateProjectionMatrix();
+  }, [camera, size]);
+  return null;
+}
+
 export default function FactoryView({ shift = 0, onSelect, selected, ...props }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number; shift?: number; onSelect?: (id: string) => void; selected?: string | null }) {
   return (
     <div className="scene" style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/backdrop.jpg)` }}>
       <Canvas shadows gl={{ alpha: true }} camera={{ position: [0, 5, 17], fov: 42 }} onCreated={({ camera }) => camera.lookAt(0, 3, 0)}>
         <fog attach="fog" args={[C.bg, 26, 60]} />
+        <FitCamera />
         <Mover to={[shift, 0, 0]} speed={2.5}>
           <SelectCtx.Provider value={{ onSelect, selected }}>
             <Scene {...props} />
