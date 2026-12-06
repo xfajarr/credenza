@@ -1,4 +1,6 @@
 "use client";
+import DecisionMeta from "./DecisionMeta";
+import { hcsLink, type Decision as HDecision } from "../data/hedera";
 
 // Agent profile: banner + live 3D avatar, key facts, and that agent's own activity.
 import { Canvas } from "@react-three/fiber";
@@ -9,7 +11,7 @@ import { HASHSCAN } from "../data/hedera";
 import { Close } from "./icons";
 import { ago, stamp } from "../data/time";
 
-type Decision = BotDecision & { sequence?: number };
+type Decision = BotDecision & Partial<Pick<HDecision, "sequence" | "consensusAt" | "by" | "model" | "confidence" | "amount" | "inputs">>;
 const IDLE: Beat = { gag: "idle", n: 0 };
 const pct = (bps: number) => `${(bps / 100).toFixed(2)}%`;
 
@@ -100,9 +102,10 @@ export default function AgentProfile({
                 <time title={stamp(it.ts)}>{ago(it.ts)}</time>
                 <span className={`action ${it.d.action}`}>{it.d.action}</span>
                 {id === "bot" && <b>{it.d.provider}</b>}
+                <DecisionMeta d={it.d} />
                 <span className="muted"> {it.d.reason}</span>
                 {it.d.sequence !== undefined && topicId && (
-                  <a className="small" href={`${HASHSCAN}/topic/${topicId}/message/${it.d.sequence}`} target="_blank" rel="noreferrer">#{it.d.sequence} ↗</a>
+                  <a className="small" href={hcsLink(topicId, it.d)} target="_blank" rel="noreferrer">#{it.d.sequence} ↗</a>
                 )}
               </li>
             ),

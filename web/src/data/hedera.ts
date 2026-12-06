@@ -3,6 +3,8 @@ import type { BotDecision, Job, JobStatus, Spread } from "@credenza/shared";
 /** HCS decision as logged by the underwriter. Extra fields come from the Rust agent; older messages lack them. */
 export type Decision = BotDecision & {
   sequence: number;
+  /** consensus timestamp of the HCS message; HashScan opens it at /transaction/<ts> */
+  consensusAt?: string;
   amount?: number;
   confidence?: number;
   by?: "llm" | "rule" | "guardrail";
@@ -16,6 +18,9 @@ export type Decision = BotDecision & {
 export const RPC = "https://testnet.hashio.io/api";
 export const MIRROR = "https://testnet.mirrornode.hedera.com/api/v1";
 export const HASHSCAN = "https://hashscan.io/testnet";
+/** HashScan has no per-message page; the message's own transaction (by consensus timestamp) is the closest. */
+export const hcsLink = (topicId: string, d: { consensusAt?: string }) =>
+  d.consensusAt ? `${HASHSCAN}/transaction/${d.consensusAt}` : `${HASHSCAN}/topic/${topicId}`;
 const TINYBARS = 1e8;
 
 const SEL = { jobCount: "0x4c5d8a0f", getJob: "0xbf22c457", getSpread: "0x9b4bd754" };
@@ -76,13 +81,13 @@ export function decodeJob(id: number, hex: string, names: Record<string, string>
 
 /** Topic messages from the mirror node (base64 JSON). Messages that are not bot decisions are skipped. */
 export function decodeMessages(
-  messages: { sequence_number: number; message: string }[],
+  messages: { sequence_number: number; message: string; consensus_timestamp?: string }[],
 ): Decision[] {
   const out: Decision[] = [];
   for (const m of messages) {
     try {
       const d = JSON.parse(atob(m.message)) as BotDecision;
-      if (d?.t === "decision" && d.provider && d.action) out.push({ ...d, sequence: m.sequence_number });
+      if (d?.t === "decision" && d.provider && d.action) out.push({ ...d, sequence: m.sequence_number, consensusAt: m.consensus_timestamp });
     } catch {}
   }
   return out.sort((a, b) => a.sequence - b.sequence);
@@ -128,7 +133,7 @@ export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
     getJson<{ logs: { topics: string[]; transaction_hash: string; timestamp?: string }[] }>(
       `${MIRROR}/contracts/${cfg.market}/results/logs?order=desc&limit=100`,
     ),
-    getJson<{ messages: { sequence_number: number; message: string }[] }>(
+    getJson<{ messages: { sequence_number: number; message: string; consensus_timestamp?: string }[] }>(
       `${MIRROR}/topics/${cfg.topicId}/messages?order=desc&limit=100${cfg.deployedAt ? `&timestamp=gte:${cfg.deployedAt}` : ""}`,
     ),
   ]);

@@ -1,4 +1,6 @@
 "use client";
+import DecisionMeta from "./DecisionMeta";
+import { hcsLink, type Decision as HDecision } from "../data/hedera";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BotDecision, Job, Spread } from "@credenza/shared";
@@ -13,7 +15,7 @@ import FactoryView, { C } from "./Scene";
 import * as I from "./icons";
 import "./App.css";
 
-type Decision = BotDecision & { sequence?: number };
+type Decision = BotDecision & Partial<Pick<HDecision, "sequence" | "consensusAt" | "by" | "model" | "confidence" | "amount" | "inputs">>;
 type Tab = "agents" | "activity";
 const STORY_CAPTIONS = [
   "Recruiter picks the cheapest spread and throws the job. The agent catches it.",
@@ -146,15 +148,17 @@ export default function App() {
           
             <section>
               <h2><I.HcsLog /> Underwriter bot · Hedera HCS</h2>
+              <p className="howto">observe on-chain → model proposes → guardrails check → act on-chain → reason on HCS</p>
               {loading ? <p className="muted">Loading…</p> : !decisions?.length && <p className="muted">No decisions yet.</p>}
               <ul className="feed">
                 {decisions?.map((d) => (
                   <li key={d.sequence ?? `${d.ts}-${d.provider}-${d.action}`}>
                     <time title={stamp(d.ts)}>{ago(d.ts)}</time>
                     <span className={`action ${d.action}`}>{d.action}</span> <b>{d.provider}</b>
+                    <DecisionMeta d={d} />
                     <span className="muted"> {d.reason}</span>
                     {d.sequence !== undefined && live.config && (
-                      <a className="small" href={`${HASHSCAN}/topic/${live.config.topicId}/message/${d.sequence}`} target="_blank" rel="noreferrer">
+                      <a className="small" href={hcsLink(live.config.topicId, d)} target="_blank" rel="noreferrer">
                         #{d.sequence} ↗
                       </a>
                     )}
