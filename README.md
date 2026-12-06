@@ -49,7 +49,8 @@ The underwriter is `credenza-agent` (Rust, [`agents-rs/`](agents-rs/README.md)).
    - no `add` to a provider that failed the canary or 2 of its last 3 jobs;
    - an `add` is at most 5 HBAR, never takes one provider above 40% of capital, and keeps 3 HBAR for gas;
    - no move while the provider has an open job (stakes are locked on-chain anyway);
-   - `add` / `withdraw` with confidence below 0.4 becomes `hold`.
+   - `add` / `withdraw` with confidence below 0.4 becomes `hold`;
+   - pulling backing from a provider whose last 3 jobs were clean needs confidence ≥ 0.8.
 4. **Fallback.** If the API key is missing, the call fails or takes over 45 s, or the output does not parse, the agent decides with the rule engine (a port of `decide()` in `agents/src/bot.ts`): withdraw on a canary failure or 2 fails in the last 3; add 5 HBAR after 3 passes in a row up to the 40% cap; otherwise hold.
 5. **Act (on-chain).** `withdraw` calls `requestWithdraw(provider)`, `add` calls `stakeUnderwriter(provider)` with HBAR. Pulling backing adds 500 bps to that provider's spread, so the hirer, which always hires the cheapest spread, moves its next job elsewhere.
 6. **Explain (HCS).** Each decision is one JSON message on the HCS topic: `provider`, `action`, `reason`, `amount`, `confidence`, `by` (`llm` / `rule` / `guardrail`), `model`, and a compact copy of the inputs it saw (`bps`, first-loss, backing, exposure, last outcomes). Anyone can audit why capital moved.
