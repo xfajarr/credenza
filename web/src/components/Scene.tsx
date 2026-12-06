@@ -32,7 +32,25 @@ function Mover({ to, children, speed = 3 }: { to: V3; children: React.ReactNode;
   return <group ref={ref} position={to}>{children}</group>;
 }
 
-function Robot({ id, x, color, label, sub, children }: { id: string; x: number; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
+/** Walks its children `dx` away from home: lerps x, turns to face the way it goes, hops while moving. */
+function Walker({ dx, children }: { dx: number; children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  useFrame(({ clock }, dt) => {
+    const g = ref.current, b = body.current;
+    if (!g || !b) return;
+    const gap = dx - g.position.x;
+    g.position.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * 3.2);
+    const moving = Math.abs(gap) > 0.02;
+    const face = moving ? (gap > 0 ? 0.9 : -0.9) : 0;
+    b.rotation.y += (face - b.rotation.y) * Math.min(1, dt * 8);
+    b.position.y = moving ? Math.abs(Math.sin(clock.elapsedTime * 12)) * 0.18 : b.position.y * 0.8;
+    b.rotation.z = moving ? Math.sin(clock.elapsedTime * 12) * 0.06 : 0;
+  });
+  return <group ref={ref}><group ref={body}>{children}</group></group>;
+}
+
+function Robot({ id, x, dx = 0, color, label, sub, children }: { id: string; x: number; dx?: number; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
   const { onSelect, selected } = useContext(SelectCtx);
   const [hover, setHover] = useState(false);
   useEffect(() => { document.body.style.cursor = hover ? "pointer" : ""; }, [hover]);
@@ -52,13 +70,15 @@ function Robot({ id, x, color, label, sub, children }: { id: string; x: number; 
         <ringGeometry args={[1.0, 1.12, 48]} />
         <meshBasicMaterial color={color} />
       </mesh>
-      <group position={[0, 0.2, 0]} scale={1.4}>{children}</group>
-      <Html position={[0, 3.55, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
-        <div className="tag" style={{ borderColor: color }}>
-          {label}
-          {sub && <span>{sub}</span>}
-        </div>
-      </Html>
+      <Walker dx={dx}>
+        <group position={[0, 0.2, 0]} scale={1.4}>{children}</group>
+        <Html position={[0, 3.55, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
+          <div className="tag" style={{ borderColor: color }}>
+            {label}
+            {sub && <span>{sub}</span>}
+          </div>
+        </Html>
+      </Walker>
     </group>
   );
 }
@@ -137,8 +157,13 @@ function useBeats(spreads: Spread[], job?: Job) {
   const [beats, setBeats] = useState<Record<Actor, Beat>>({
     hirer: { gag: "idle", n: 0 }, "agent-good": { gag: "idle", n: 0 }, "agent-bad": { gag: "idle", n: 0 }, bot: { gag: "idle", n: 0 },
   });
+  // trips: how far each actor has walked from home, and who is holding the job crate
+  const [away, setAway] = useState<Record<Actor, number>>({ hirer: 0, "agent-good": 0, "agent-bad": 0, bot: 0 });
+  const [carrier, setCarrier] = useState<Actor | null>(null);
   const fire = (a: string, gag: Gag, delay = 0) =>
     setTimeout(() => setBeats((b) => (a in b ? { ...b, [a]: { gag, n: b[a as Actor].n + 1 } } : b)), delay);
+  const walk = (a: string, dx: number, delay = 0) => setTimeout(() => setAway((w) => (a in w ? { ...w, [a]: dx } : w)), delay);
+  const carry = (a: Actor | null, delay = 0) => setTimeout(() => setCarrier(a), delay);
   const key = job ? `${job.id}:${job.status}` : "";
   const prevKey = useRef("");
   useEffect(() => {
@@ -146,8 +171,20 @@ function useBeats(spreads: Spread[], job?: Job) {
     const first = prevKey.current === "";
     prevKey.current = key;
     if (first) return;
-    if (job.status === "open") { fire("hirer", "throw"); fire(job.provider, "catch", 700); }
-    if (job.status === "submitted") fire(job.provider, "shove");
+    const ax = X[job.provider] ?? 0;
+    if (job.status === "open") {
+      // recruiter carries the parcel over to the hired agent, hands it off, walks home
+      carry("hirer"); walk("hirer", ax - X.hirer - 1.6);
+      const t = Math.abs(ax - X.hirer - 1.6) / 3.2 * 1000 + 200;
+      fire("hirer", "throw", t); carry(job.provider as Actor, t + 150); fire(job.provider, "catch", t + 350);
+      walk("hirer", 0, t + 700);
+    }
+    if (job.status === "submitted") {
+      // agent hauls the parcel to the glass core, shoves it in, walks back
+      carry(job.provider as Actor); walk(job.provider, -ax * 0.5);
+      const t = Math.abs(ax * 0.5) / 3.2 * 1000 + 150;
+      fire(job.provider, "shove", t); carry(null, t + 200); walk(job.provider, 0, t + 900);
+    }
     if (job.status === "passed") fire(job.provider, "celebrate", 400);
     if (job.status === "failed") fire(job.provider, "pancake", 300);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -156,19 +193,26 @@ function useBeats(spreads: Spread[], job?: Job) {
   const prevStake = useRef<Record<string, number>>({});
   useEffect(() => {
     let pulled = false;
+    const before0 = { ...prevStake.current };
     for (const x of spreads) {
       const before = prevStake.current[x.provider];
       if (before !== undefined && x.underwriterStake < before) pulled = true;
       prevStake.current[x.provider] = x.underwriterStake;
     }
-    if (pulled) fire("bot", "yank", 900);
+    const victim = spreads.find((x) => x.underwriterStake < (before0[x.provider] ?? x.underwriterStake))?.provider;
+    if (pulled && victim) {
+      // underwriter drives to the failed agent's backing, yanks it, hauls it home
+      const d = X[victim] + 1.6 - X.bot;
+      walk("bot", d, 500); fire("bot", "yank", 500 + Math.abs(d) / 3.2 * 1000); walk("bot", 0, 1300 + Math.abs(d) / 3.2 * 1000);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stakeKey]);
-  return beats;
+  return { beats, away, carrier };
 }
 
 function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number }) {
-  const beats = useBeats(spreads, job);
+  const { beats, away, carrier } = useBeats(spreads, job);
+  const carried: V3 | null = carrier ? [X[carrier] + away[carrier], 3.1, 0.2] : null;
   const s = (p: string) => spreads.find((x) => x.provider === p);
   const cheapest = [...spreads].sort((a, b) => a.bps - b.bps)[0]?.provider;
   const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : "#ffffff";
@@ -192,7 +236,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
         </mesh>
       )}
 
-      <Robot id="hirer" x={X.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
+      <Robot id="hirer" x={X.hirer} dx={away.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
       {(["agent-good", "agent-bad"] as const).map((p) => {
         const sp = s(p);
         const risky = (sp?.bps ?? 0) > 500 || (sp?.recentFails ?? 0) > 0;
@@ -201,6 +245,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
             <Robot
               id={p}
               x={X[p]}
+              dx={away[p]}
               color={risky ? C.coral : C.cyan}
               eyes={risky ? C.coral : C.cyan}
               label={p.toUpperCase()}
@@ -235,7 +280,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
         );
       })}
       <GlassCore status={job?.status === "open" ? undefined : job?.status} />
-      <Robot id="bot" x={X.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
+      <Robot id="bot" x={X.bot} dx={away.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
         <group rotation={[0, -0.6, 0]}><Underwriter beat={beats.bot} alarm={job?.status === "failed"} /></group>
       </Robot>
 
@@ -248,7 +293,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
       ))}
 
       {job && (
-        <Mover to={jobSpot(job)} speed={1.6}>
+        <Mover to={carried ?? jobSpot(job)} speed={carried ? 9 : 3}>
           <RoundedBox args={[0.55, 0.55, 0.55]} radius={0.06}>
             <meshStandardMaterial color={crateColor} emissive={crateColor} emissiveIntensity={0.4} transparent opacity={0.9} />
           </RoundedBox>
