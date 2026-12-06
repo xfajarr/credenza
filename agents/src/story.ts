@@ -30,6 +30,13 @@ export interface StoryOptions {
    * read just before the bot ran. A chain client can wait here until the change is readable.
    */
   waitForSpreadChange?: (before: Spread[]) => Promise<void>;
+  /**
+   * Where the hirer reads prices before picking (e.g. ENS text records). Defaults to the
+   * market contract. Called after `publishPrices` so it sees the latest values.
+   */
+  readPrices?: () => Promise<Spread[]>;
+  /** Publishes fresh prices (e.g. the ENS keeper) after each round settles. */
+  publishPrices?: () => Promise<void>;
 }
 
 export interface StoryRound {
@@ -74,7 +81,7 @@ export async function runStory(c: StoryClients, logger: DecisionLogger, opts: St
   const script: Invoice[] = [canaryInvoices()[0]!, normalInvoices()[0]!];
 
   const trace: StoryRound[] = [];
-  let spreads = await readSpreads(c.hirer);
+  let spreads = opts.readPrices ? (await opts.publishPrices?.(), await opts.readPrices()) : await readSpreads(c.hirer);
   for (const [i, invoice] of script.entries()) {
     const chosen = pickCheapest(spreads);
     const jobId = await c.hirer.createJob(chosen, amount, now() + deadlineSecs, testHashFor(invoice));
@@ -99,7 +106,7 @@ export async function runStory(c: StoryClients, logger: DecisionLogger, opts: St
       round: i + 1, spreads, chosen, invoiceId: invoice.id, invoiceCanary: !!invoice.canary, jobId, outputHash, txHash,
       passed: result.passed, reasons: result.reasons, decisions, spreadsAfter,
     });
-    spreads = spreadsAfter;
+    spreads = opts.readPrices ? (await opts.publishPrices?.(), await opts.readPrices()) : spreadsAfter;
   }
   return trace;
 }
