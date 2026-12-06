@@ -164,24 +164,30 @@ function Dock({ tabs, tab, onPick }: { tabs: { id: Tab; label: string; icon: Rea
   );
 }
 
+/** Compact live badge; hover or click reveals contract, topic and last update. */
 function LiveBar({ live }: { live: LiveState }) {
+  const [open, setOpen] = useState(false);
   const when = live.updatedAt ? new Date(live.updatedAt).toLocaleTimeString() : undefined;
   return (
-    <>
-      <span className={`badge ${live.stale ? "stale" : "live"}`}>{live.stale ? "STALE, RETRYING" : "LIVE · HEDERA TESTNET"}</span>
-      {live.config && (
-        <>
-          <a href={`${HASHSCAN}/contract/${live.config.market}`} target="_blank" rel="noreferrer">
-            Contract
-          </a>
-          <a href={`${HASHSCAN}/topic/${live.config.topicId}`} target="_blank" rel="noreferrer">
-            Topic {live.config.topicId}
-          </a>
-        </>
-      )}
-      {when && <span className="muted small">updated {when}</span>}
-      {live.stale && live.error && <span className="muted small">({live.error})</span>}
-    </>
+    <div className={`livebar ${open ? "open" : ""}`} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button className={`badge ${live.stale ? "stale" : "live"}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <i className="pulse" /> {live.stale ? "STALE" : "LIVE · HEDERA"}
+      </button>
+      <div className="livepop" role="dialog">
+        {live.config && (
+          <>
+            <a href={`${HASHSCAN}/contract/${live.config.market}`} target="_blank" rel="noreferrer">
+              <span>Contract</span> {live.config.market.slice(0, 8)}…{live.config.market.slice(-4)} ↗
+            </a>
+            <a href={`${HASHSCAN}/topic/${live.config.topicId}`} target="_blank" rel="noreferrer">
+              <span>HCS topic</span> {live.config.topicId} ↗
+            </a>
+          </>
+        )}
+        {when && <div><span>Updated</span> {when}</div>}
+        {live.stale && live.error && <div className="bad small">{live.error}</div>}
+      </div>
+    </div>
   );
 }
 

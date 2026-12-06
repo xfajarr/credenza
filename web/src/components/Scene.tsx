@@ -7,12 +7,13 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { useEffect, useState } from "react";
-import Depot from "./Depot";
+import City from "./City";
 import { AgentBad, AgentGood, Recruiter, Underwriter, type Beat, type Gag } from "./Characters";
 import type { Job, Spread } from "@credenza/shared";
 
+// Daylight palette (light mode).
 export const C = {
-  bg: "#090D24", panel: "#161C38", ice: "#F0F4FF", cyan: "#62DBFF", violet: "#A995FF", coral: "#FF8078", steel: "#2a3358",
+  bg: "#dfe8fb", panel: "#ffffff", ice: "#1a2040", cyan: "#1FA9D6", violet: "#7F6CF0", coral: "#F2665A", steel: "#c9d2ea",
 };
 const X = { hirer: -6.6, "agent-good": -3.3, core: 0, "agent-bad": 3.3, bot: 6.6 } as Record<string, number>;
 type V3 = [number, number, number];
@@ -159,14 +160,15 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
   const beats = useBeats(spreads, job);
   const s = (p: string) => spreads.find((x) => x.provider === p);
   const cheapest = [...spreads].sort((a, b) => a.bps - b.bps)[0]?.provider;
-  const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : C.ice;
+  const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : "#ffffff";
   return (
     <>
       {/* drei Html + React 19: the first Html root to mount can be dropped, so mount a dummy one first */}
       <Html><span /></Html>
-      <ambientLight intensity={0.5} />
-      <directionalLight position={[5, 10, 6]} intensity={1.4} castShadow />
-      <Depot jobs={jobs} />
+      <hemisphereLight args={["#ffffff", "#c9d2ea", 1.1]} />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[6, 12, 8]} intensity={2.2} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-16} shadow-camera-right={16} shadow-camera-top={12} shadow-camera-bottom={-12} />
+      <City jobs={jobs} />
       {/* conveyor */}
       <mesh position={[0, 0.06, 1.6]}>
         <boxGeometry args={[15, 0.1, 0.5]} />
@@ -252,7 +254,7 @@ export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]
     <div className="scene">
       <Canvas shadows camera={{ position: [0, 6, 17], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 2.2, 0)}>
         <color attach="background" args={[C.bg]} />
-        <fog attach="fog" args={[C.bg, 22, 46]} />
+        <fog attach="fog" args={[C.bg, 26, 60]} />
         <Mover to={[shift, 0, 0]} speed={2.5}>
           <Scene {...props} />
         </Mover>
