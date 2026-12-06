@@ -177,9 +177,12 @@ function HederaLogo() {
 /** Compact live badge; hover or click reveals contract, topic and last update. */
 function LiveBar({ live }: { live: LiveState }) {
   const [open, setOpen] = useState(false);
+  const closeT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const show = () => { clearTimeout(closeT.current); setOpen(true); };
+  const hide = () => { closeT.current = setTimeout(() => setOpen(false), 250); };
   const when = live.updatedAt ? new Date(live.updatedAt).toLocaleTimeString() : undefined;
   return (
-    <div className={`livebar ${open ? "open" : ""}`} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <div className={`livebar ${open ? "open" : ""}`} onMouseEnter={show} onMouseLeave={hide}>
       <button className={`badge ${live.stale ? "stale" : "live"}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         <span className="hpulse"><HederaLogo /></span> {live.stale ? "STALE" : "LIVE · HEDERA"}
       </button>

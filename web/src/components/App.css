@@ -161,3 +161,5 @@ button { color: #fff; }
 @keyframes hpulse { 70% { box-shadow: 0 0 0 7px #1489b800; } 100% { box-shadow: 0 0 0 0 #1489b800; } }
 @keyframes hpulseBad { 70% { box-shadow: 0 0 0 7px #e2503f00; } 100% { box-shadow: 0 0 0 0 #e2503f00; } }
 .topbar { z-index: 30; }
+/* invisible bridge over the gap so moving into the popover keeps it open */
+.livepop::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
