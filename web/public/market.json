@@ -38,6 +38,36 @@
         "ts": 1796563467
       },
       "sequence": "12"
+    },
+    {
+      "decision": {
+        "action": "hold",
+        "amount": 0.0,
+        "by": "llm",
+        "confidence": 1.0,
+        "inputs": "bps=1110 fl=18.0 mine=0.00 exp=0% last=[pass,fail(canary)] capital=58.9",
+        "model": "berryken-main",
+        "provider": "agent-bad",
+        "reason": "No backing to withdraw despite canary failure; holding avoids unnecessary spread impact.",
+        "t": "decision",
+        "ts": 1796564762
+      },
+      "sequence": "17"
+    },
+    {
+      "decision": {
+        "action": "hold",
+        "amount": 0.0,
+        "by": "llm",
+        "confidence": 0.9,
+        "inputs": "bps=250 fl=10.0 mine=10.00 exp=17% last=[] capital=58.9",
+        "model": "berryken-main",
+        "provider": "agent-good",
+        "reason": "Already at 17% capital exposure with no job history to justify increasing risk.",
+        "t": "decision",
+        "ts": 1796564763
+      },
+      "sequence": "18"
     }
   ],
   "jobs": [
@@ -77,5 +107,5 @@
       "underwriterStake": 10.0
     }
   ],
-  "updatedAt": "2026-12-06T13:24:29.000Z"
+  "updatedAt": "2026-12-06T13:46:07.000Z"
 }
