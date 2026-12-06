@@ -6,7 +6,9 @@ import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+
+const SelectCtx = createContext<{ onSelect?: (id: string) => void; selected?: string | null }>({});
 import City from "./City";
 import { AgentBad, AgentGood, Recruiter, Underwriter, type Beat, type Gag } from "./Characters";
 import type { Job, Spread } from "@credenza/shared";
@@ -30,9 +32,18 @@ function Mover({ to, children, speed = 3 }: { to: V3; children: React.ReactNode;
   return <group ref={ref} position={to}>{children}</group>;
 }
 
-function Robot({ x, color, label, sub, children }: { x: number; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
+function Robot({ id, x, color, label, sub, children }: { id: string; x: number; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
+  const { onSelect, selected } = useContext(SelectCtx);
+  const [hover, setHover] = useState(false);
+  useEffect(() => { document.body.style.cursor = hover ? "pointer" : ""; }, [hover]);
   return (
-    <group position={[x, 0, 0]}>
+    <group
+      position={[x, 0, 0]}
+      onClick={(e) => { e.stopPropagation(); onSelect?.(id); }}
+      onPointerOver={(e) => { e.stopPropagation(); setHover(true); }}
+      onPointerOut={() => setHover(false)}
+      scale={hover || selected === id ? 1.06 : 1}
+    >
       <mesh position={[0, 0.1, 0]} receiveShadow>
         <cylinderGeometry args={[1.1, 1.2, 0.2, 40]} />
         <meshStandardMaterial color={C.panel} />
@@ -181,13 +192,14 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
         </mesh>
       )}
 
-      <Robot x={X.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
+      <Robot id="hirer" x={X.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
       {(["agent-good", "agent-bad"] as const).map((p) => {
         const sp = s(p);
         const risky = (sp?.bps ?? 0) > 500 || (sp?.recentFails ?? 0) > 0;
         return (
           <group key={p}>
             <Robot
+              id={p}
               x={X[p]}
               color={risky ? C.coral : C.cyan}
               eyes={risky ? C.coral : C.cyan}
@@ -223,7 +235,7 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
         );
       })}
       <GlassCore status={job?.status === "open" ? undefined : job?.status} />
-      <Robot x={X.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
+      <Robot id="bot" x={X.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
         <group rotation={[0, -0.6, 0]}><Underwriter beat={beats.bot} alarm={job?.status === "failed"} /></group>
       </Robot>
 
@@ -249,13 +261,15 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
   );
 }
 
-export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number; shift?: number }) {
+export default function FactoryView({ shift = 0, onSelect, selected, ...props }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number; shift?: number; onSelect?: (id: string) => void; selected?: string | null }) {
   return (
     <div className="scene" style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/backdrop.jpg)` }}>
       <Canvas shadows gl={{ alpha: true }} camera={{ position: [0, 5, 17], fov: 42 }} onCreated={({ camera }) => camera.lookAt(0, 3, 0)}>
         <fog attach="fog" args={[C.bg, 26, 60]} />
         <Mover to={[shift, 0, 0]} speed={2.5}>
-          <Scene {...props} />
+          <SelectCtx.Provider value={{ onSelect, selected }}>
+            <Scene {...props} />
+          </SelectCtx.Provider>
         </Mover>
       </Canvas>
     </div>

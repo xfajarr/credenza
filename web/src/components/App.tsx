@@ -6,6 +6,7 @@ import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
 import { MODE, useLiveMarket, type LiveState } from "../data/source";
 import AgentsPanel from "./AgentsPanel";
+import AgentProfile from "./AgentProfile";
 import { ENS_APP, ensName } from "../data/ens";
 import FactoryView, { C } from "./Scene";
 import * as I from "./icons";
@@ -29,7 +30,10 @@ export default function App() {
   const payouts = jobs?.filter((j) => j.status === "failed").length ?? 0;
   const sorted = [...(spreads ?? [])].sort((a, b) => a.bps - b.bps || a.provider.localeCompare(b.provider));
 
-  const [tab, setTab] = useState<Tab | null>("agents");
+  const [tab, setTab] = useState<Tab | null>(() => (new URLSearchParams(window.location.search).get("agent") ? null : "agents"));
+  // ?agent=agent-bad deep-links straight to a profile
+  const [selected, setSelected] = useState<string | null>(() => new URLSearchParams(window.location.search).get("agent"));
+  const pick = (id: string) => { setSelected((cur) => (cur === id ? null : id)); setTab(null); };
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "agents", label: "Agents", icon: <I.Agent /> },
     { id: "activity", label: `Activity${jobs?.length ? ` · ${jobs.length}` : ""}`, icon: <I.HcsLog /> },
@@ -37,7 +41,7 @@ export default function App() {
 
   return (
     <main className="hud">
-      <FactoryView spreads={spreads ?? []} job={latest} jobs={jobs ?? []} payouts={payouts} shift={tab ? -3.4 : 0} />
+      <FactoryView spreads={spreads ?? []} job={latest} jobs={jobs ?? []} payouts={payouts} shift={tab || selected ? -3.4 : 0} onSelect={pick} selected={selected} />
 
       <header className="topbar">
         <div className="brand">
@@ -84,7 +88,11 @@ export default function App() {
         })}
       </div>
 
-      <Dock tabs={tabs} tab={tab} onPick={(id) => setTab(tab === id ? null : id)} />
+      <Dock tabs={tabs} tab={tab} onPick={(id) => { setSelected(null); setTab(tab === id ? null : id); }} />
+
+      {selected && (
+        <AgentProfile id={selected} spreads={spreads} jobs={jobs} decisions={decisions} live={isLive} topicId={live.config?.topicId} onClose={() => setSelected(null)} />
+      )}
 
       {tab && (
         <aside className="panel" key={tab}>
@@ -123,6 +131,7 @@ export default function App() {
         </aside>
       )}
 
+      {!selected && !tab && <div className="hint">tip: click a character to open its profile</div>}
       <div className="legend">
         <span><i style={{ background: C.cyan }} /> trusted · first-loss</span>
         <span><i style={{ background: C.coral }} /> risky · payout</span>
