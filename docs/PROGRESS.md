@@ -56,7 +56,7 @@ See docs/HANDOFF.md to continue on another machine.
 ## Status 21:30 WIB
 - [x] Underwriter is economics-driven (fail prob, first-loss cover, EV/job), sizes its own adds; HCS logs the rule counterfactual. Bench: Qwen 3.8 100%, rules 85%, GLM 52%.
 - [x] Unattended demo loop on the server (`scripts/demo-loop.sh`, tmux `demo`, log `~/demo.log`): fresh market every 15 min until 23:45 WIB, then underwriter-only. Hirer funded with 120 HBAR. Verified: reset -> pass -> canary fail -> LLM withdraw in ~3 min.
-- [ ] Frontend: "rules would" line + stake button (docs/HANDOFF-FRONTEND.md, Update 21:20).
+- [x] Frontend: "rules would" line + stake button (docs/HANDOFF-FRONTEND.md, Update 21:20).
 - [ ] Friend records (docs/VIDEO.md "Recording"), submit by 23:00 (docs/SUBMISSION.md; contract link points at the market live at submission time).
 ## Frontend 21:30 WIB
 - Done: HANDOFF update 21:20. `rule` counterfactual shown as "rules would: …" when it differs; anyone can Stake on an agent (wagmi + Reown AppKit, chain 296, legacy gas 1820 gwei) from the profile or leaderboard; pending txs persist in localStorage and show as toasts until the receipt lands.
