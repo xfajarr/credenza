@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@credenza/shared": "workspace:*",
+    "@react-spring/three": "^10.1.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@tanstack/react-query": "^5.108.4",
