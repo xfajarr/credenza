@@ -61,3 +61,7 @@ See docs/HANDOFF.md to continue on another machine.
 ## Frontend 21:30 WIB
 - Done: HANDOFF update 21:20. `rule` counterfactual shown as "rules would: …" when it differs; anyone can Stake on an agent (wagmi + Reown AppKit, chain 296, legacy gas 1820 gwei) from the profile or leaderboard; pending txs persist in localStorage and show as toasts until the receipt lands.
 - Needs `NEXT_PUBLIC_REOWN_PROJECT_ID` in `.env` for the deploy build.
+
+## Demo script/walkthrough 22:40 WIB
+- [x] Rewrote `docs/VIDEO.md` as a phone-readable 5-minute + 90-second narration script (`SHOW`/`SAY`, no wide tables), with claims limited to what is visible in the live run.
+- [x] Rewrote `docs/RECORDING.md` as the operator runbook: reset timing, exact panel clicks, visual-reading guide, fallback rules, troubleshooting, and live-judge walkthrough. Validated against the unattended live loop: job #0 pass → job #1 canary fail → LLM withdraw → spread 11.10% → later jobs pass on agent-good.

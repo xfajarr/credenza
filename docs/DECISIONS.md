@@ -25,3 +25,5 @@
 - HashScan has no per-message route (`/topic/:id/message/:seq` is not in its router), so HCS decisions link to `/transaction/<consensus_timestamp>`, the message's own transaction.
 - 2026-12-06 21:20: The model gets per-provider `economics` (smoothed fail prob, first-loss cover, premium/loss at our stake, EV/job) and sizes adds itself; the rule engine stays only as fallback and as the `rule` counterfactual on every HCS decision. Bench adds 3 scenarios the streak rule gets wrong and scores the rules as baseline: berryken 40/40, rules 17/20, glm 21/40.
 - 2026-12-06 21:30: `berryken-main` is Qwen 3.8, hosted by the team behind an Anthropic-compatible endpoint. Dashboard shows "qwen 3.8"; HCS `model` field keeps the endpoint id `berryken-main`.
+
+- 2026-12-06 22:40: `docs/VIDEO.md` is the narration script and `docs/RECORDING.md` is the operator runbook; keep them separate so claim wording and click timing do not drift. Recording starts at the 15-minute market reset, not two minutes later, because job #0 appears almost immediately and the canary lands around the 2–3 minute mark. `/?story=1` is only a clearly-labelled visual backup, never proof of a live market.
