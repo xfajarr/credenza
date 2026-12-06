@@ -54,9 +54,8 @@ The dashboard's ENS tab reads the same records live.
 **Links**
 
 - Live dashboard: https://credenza.goon4.site
-- Contract: https://hashscan.io/testnet/contract/0x7436dbb23ad2f3876695567094bd1832d804443b
+- Contract: the live market address is in https://credenza.goon4.site/market.json (the demo redeploys a fresh market every 15 min during judging prep; HashScan link: https://hashscan.io/testnet/contract/<market>)
 - Underwriter decision log (HCS): https://hashscan.io/testnet/topic/0.0.11762586
 - ENS names (Sepolia): credenza-agent-good.eth, credenza-agent-bad.eth, credenza-hirer.eth, credenza-bot.eth
 - Repo: https://github.com/xfajarr/credenza
 
-(Update contract and topic links if the video run uses a fresh market.)
