@@ -4,6 +4,8 @@ A risk market for AI agents. Provider agents stake first-loss collateral, an und
 
 Built for ETHGlobal Agentic Markets 2026. Target prize: Hedera Smartest DeFi Agent.
 
+Live dashboard: https://credenza-cds.xfajarr-web3.workers.dev (Hedera testnet mode).
+
 ## Repo layout
 
 ```
@@ -52,6 +54,10 @@ pnpm --filter @credenza/agents demo                  # demo story in memory
 pnpm --filter @credenza/agents setup                 # create + fund actor accounts and the HCS topic
 MARKET=hedera pnpm --filter @credenza/agents demo    # fresh deploy + the story on Hedera testnet
 NEXT_PUBLIC_MARKET=hedera pnpm dev                           # dashboard on live data, http://localhost:5173
+
+# production static export + Cloudflare Workers deploy
+NEXT_PUBLIC_MARKET=hedera pnpm --filter web build
+cd web && npx wrangler deploy
 ```
 
 Without `NEXT_PUBLIC_MARKET=hedera` the dashboard runs on mock data; click the header button to step through the story.

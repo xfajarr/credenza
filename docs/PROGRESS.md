@@ -8,13 +8,13 @@
 - [x] Dataset + test suite (schema, arithmetic, source, format, canary)
 - [x] Live demo run on testnet: canary job failed and paid out, bot withdrew from agent-bad, spread 200 → 1110 bps, next job went to agent-good and passed
 - [x] Dashboard (Next.js): spreads, job feed, HCS bot log, HashScan links; mock + live mode
-- [x] Dashboard: live ENS panel resolves `<actor>.credenza-cds.eth` text records (`cds.spread`, `cds.status`, `cds.role`) from Sepolia, polls 15s (`web/src/data/ens.ts`, `web/src/components/EnsPanel.tsx`). Shows "not registered yet" until `ens:subnames` + keeper run (checked 18:31: names unresolved)
-- [ ] Host dashboard (Vercel) with `NEXT_PUBLIC_MARKET=hedera`: blocked, Vercel CLI not logged in on frontend machine. Deploy: Vercel import repo, Root Directory `web`, env `NEXT_PUBLIC_MARKET=hedera` (pnpm workspace, needs `shared/`)
-- [ ] ENS Sepolia (only if a hosted demo is up by 21:30)
+- [x] Dashboard: live ENS panel resolves `credenza-<actor>.eth` ENSv2 text records (`cds.spread`, `cds.status`, `cds.role`) from Sepolia, polls 15s (`web/src/data/ens.ts`, `web/src/components/EnsPanel.tsx`)
+- [x] Host dashboard with `NEXT_PUBLIC_MARKET=hedera`: https://credenza-cds.xfajarr-web3.workers.dev (Cloudflare Workers Static Assets; verified in browser at 19:01 WIB with live Hedera jobs/HCS/ENS)
+- [x] ENS Sepolia: ENSv2 names registered and keeper-published spreads live (`credenza-agent-good.eth` 2.50%, `credenza-agent-bad.eth` 11.10%)
 - [ ] Video (≤5 min), pitch, submission text
 
 ## Next
-Host the dashboard, record the video from a fresh `MARKET=hedera` demo run, write the submission.
+Record the video from a fresh `MARKET=hedera` demo run, write the submission. Redeploy the static dashboard after each fresh demo run so `market.json` points at the new contract.
 
 ## Blockers / open questions
 - Max video length, two prizes from the same sponsor allowed?
