@@ -4,6 +4,7 @@
 //!   credenza-agent live --no-traffic # underwriter only
 //!   credenza-agent once [--traffic]  # one underwriter decision (after one job with --traffic)
 mod agent;
+mod bench;
 mod chain;
 mod config;
 mod hcs;
@@ -39,6 +40,8 @@ enum Cmd {
         #[arg(long)]
         interval: Option<u64>,
     },
+    /// Benchmark the configured models (LLM_*, LLM2_*) on graded market scenarios.
+    Bench,
     /// Dry run: show what the model would do on the live market. No transactions, no HCS.
     Ask,
     /// One tick and exit.
@@ -60,11 +63,15 @@ async fn main() -> Result<()> {
     let cli = Cli::parse();
     let root = config::repo_root()?;
     config::load_env(&root);
+    if matches!(cli.cmd, Cmd::Bench) {
+        return bench::bench(&root).await;
+    }
     let mut agent = agent::Agent::new(root).await?;
 
     match cli.cmd {
         Cmd::Once { traffic } => agent.tick(traffic).await,
         Cmd::Ask => agent.ask().await,
+        Cmd::Bench => unreachable!("handled above"),
         Cmd::Live {
             no_traffic,
             interval,
