@@ -40,3 +40,9 @@ See docs/HANDOFF.md to continue on another machine.
 - [x] Agent running 24/7 on the AWS box (`ssh credenza@13.228.42.197`, tmux `agent`, `~/agent.log`), `live --no-traffic` to save the hirer's HBAR.
 - [ ] `ANTHROPIC_API_KEY` (waiting on a teammate). Until then decisions are `by: "rule"`. When it lands: add to `.env` locally + `scp .env` to the server, restart tmux, then a fresh `SEED_ONLY` market + `credenza-agent live` for the video so the LLM makes the canary call on camera.
 - [ ] Video ≤ 5 min, ETHGlobal submission.
+
+## Status 20:40 WIB
+- [x] Backend + contract done. Underwriter model `berryken-main` (benchmark: docs/BENCH.md). LLM made the canary withdraw on-chain on market 0x7436…443b (HCS 0.0.11762586 #11).
+- [x] Fixes: per-tx nonces (alloy cached nonces broke every tx after a relay outage), relay retry, resume half-finished jobs.
+- [ ] Frontend wrap-up (docs/HANDOFF-FRONTEND.md), then record: fresh SEED_ONLY market, deploy-web, stop server agent, `credenza-agent live`.
+- [ ] ENS keeper against the new market (needs SEPOLIA_RPC_URL), if ENS stays in the submission.
