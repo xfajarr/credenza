@@ -6,6 +6,8 @@ import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
+import { useEffect, useState } from "react";
+import { AgentBad, AgentGood, Recruiter, Underwriter, type Beat, type Gag } from "./Characters";
 import type { Job, Spread } from "@credenza/shared";
 
 export const C = {
@@ -26,11 +28,7 @@ function Mover({ to, children, speed = 3 }: { to: V3; children: React.ReactNode;
   return <group ref={ref} position={to}>{children}</group>;
 }
 
-function Robot({ x, color, eyes, label, sub }: { x: number; color: string; eyes: string; label: string; sub?: string }) {
-  const ref = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (ref.current) ref.current.position.y = 0.35 + Math.sin(clock.elapsedTime * 2 + x) * 0.06;
-  });
+function Robot({ x, color, label, sub, children }: { x: number; color: string; eyes?: string; label: string; sub?: string; children?: React.ReactNode }) {
   return (
     <group position={[x, 0, 0]}>
       <mesh position={[0, 0.1, 0]} receiveShadow>
@@ -41,36 +39,7 @@ function Robot({ x, color, eyes, label, sub }: { x: number; color: string; eyes:
         <ringGeometry args={[1.0, 1.12, 48]} />
         <meshBasicMaterial color={color} />
       </mesh>
-      <group ref={ref}>
-        <RoundedBox args={[0.9, 0.9, 0.7]} radius={0.12} position={[0, 0.75, 0]} castShadow>
-          <meshStandardMaterial color="#c9d2ee" metalness={0.4} roughness={0.35} />
-        </RoundedBox>
-        <mesh position={[0, 0.8, 0.36]}>
-          <boxGeometry args={[0.36, 0.36, 0.02]} />
-          <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.6} />
-        </mesh>
-        <RoundedBox args={[0.8, 0.6, 0.65]} radius={0.12} position={[0, 1.55, 0]} castShadow>
-          <meshStandardMaterial color="#dfe5f8" metalness={0.3} roughness={0.3} />
-        </RoundedBox>
-        <mesh position={[0, 1.55, 0.33]}>
-          <boxGeometry args={[0.62, 0.32, 0.02]} />
-          <meshStandardMaterial color="#0b1030" />
-        </mesh>
-        {[-0.14, 0.14].map((ex) => (
-          <mesh key={ex} position={[ex, 1.56, 0.35]}>
-            <boxGeometry args={[0.1, 0.14, 0.02]} />
-            <meshBasicMaterial color={eyes} />
-          </mesh>
-        ))}
-        <mesh position={[0, 2.0, 0]}>
-          <cylinderGeometry args={[0.03, 0.03, 0.3]} />
-          <meshStandardMaterial color="#9aa6cc" />
-        </mesh>
-        <mesh position={[0, 2.18, 0]}>
-          <sphereGeometry args={[0.07]} />
-          <meshBasicMaterial color={eyes} />
-        </mesh>
-      </group>
+      <group position={[0, 0.2, 0]} scale={1.4}>{children}</group>
       <Html position={[0, -0.35, 1.2]} center distanceFactor={11} zIndexRange={[5, 0]}>
         <div className="tag" style={{ borderColor: color }}>
           {label}
@@ -149,7 +118,44 @@ function jobSpot(job?: Job): V3 {
   return [ax, 0.5, 1.6];
 }
 
+type Actor = "hirer" | "agent-good" | "agent-bad" | "bot";
+/** Turns market changes into per-character gags. */
+function useBeats(spreads: Spread[], job?: Job) {
+  const [beats, setBeats] = useState<Record<Actor, Beat>>({
+    hirer: { gag: "idle", n: 0 }, "agent-good": { gag: "idle", n: 0 }, "agent-bad": { gag: "idle", n: 0 }, bot: { gag: "idle", n: 0 },
+  });
+  const fire = (a: string, gag: Gag, delay = 0) =>
+    setTimeout(() => setBeats((b) => (a in b ? { ...b, [a]: { gag, n: b[a as Actor].n + 1 } } : b)), delay);
+  const key = job ? `${job.id}:${job.status}` : "";
+  const prevKey = useRef("");
+  useEffect(() => {
+    if (!job || key === prevKey.current) return;
+    const first = prevKey.current === "";
+    prevKey.current = key;
+    if (first) return;
+    if (job.status === "open") { fire("hirer", "throw"); fire(job.provider, "catch", 700); }
+    if (job.status === "submitted") fire(job.provider, "shove");
+    if (job.status === "passed") fire(job.provider, "celebrate", 400);
+    if (job.status === "failed") fire(job.provider, "pancake", 300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const stakeKey = spreads.map((x) => `${x.provider}:${x.underwriterStake}`).join("|");
+  const prevStake = useRef<Record<string, number>>({});
+  useEffect(() => {
+    let pulled = false;
+    for (const x of spreads) {
+      const before = prevStake.current[x.provider];
+      if (before !== undefined && x.underwriterStake < before) pulled = true;
+      prevStake.current[x.provider] = x.underwriterStake;
+    }
+    if (pulled) fire("bot", "yank", 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stakeKey]);
+  return beats;
+}
+
 function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payouts: number }) {
+  const beats = useBeats(spreads, job);
   const s = (p: string) => spreads.find((x) => x.provider === p);
   const cheapest = [...spreads].sort((a, b) => a.bps - b.bps)[0]?.provider;
   const crateColor = job?.status === "failed" ? C.coral : job?.status === "passed" ? C.cyan : C.ice;
@@ -176,7 +182,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
         </mesh>
       )}
 
-      <Robot x={X.hirer} color={C.ice} eyes={C.cyan} label="RECRUITER" sub="hires cheapest spread" />
+      <Robot x={X.hirer} color={C.ice} label="RECRUITER" sub="hires cheapest spread"><Recruiter beat={beats.hirer} /></Robot>
       {(["agent-good", "agent-bad"] as const).map((p) => {
         const sp = s(p);
         const risky = (sp?.bps ?? 0) > 500 || (sp?.recentFails ?? 0) > 0;
@@ -188,7 +194,13 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
               eyes={risky ? C.coral : C.cyan}
               label={p.toUpperCase()}
               sub={sp ? `first-loss ${sp.firstLoss} · fails ${sp.recentFails}` : undefined}
-            />
+            >
+              {p === "agent-good" ? (
+                <AgentGood beat={beats[p]} worried={job?.status === "failed"} />
+              ) : (
+                <AgentBad beat={beats[p]} fails={sp?.recentFails ?? 0} />
+              )}
+            </Robot>
             {sp && <PriceColumn x={X[p]} bps={sp.bps} />}
             {/* first-loss coins on the agent's pad */}
             {Array.from({ length: 5 }, (_, i) => (
@@ -212,7 +224,9 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
         );
       })}
       <GlassCore status={job?.status === "open" ? undefined : job?.status} />
-      <Robot x={X.bot} color={C.violet} eyes={C.violet} label="UNDERWRITER" sub="backs or withdraws" />
+      <Robot x={X.bot} color={C.violet} label="UNDERWRITER" sub="backs or withdraws">
+        <group rotation={[0, -0.6, 0]}><Underwriter beat={beats.bot} alarm={job?.status === "failed"} /></group>
+      </Robot>
 
       {/* payout coins received by the recruiter */}
       {Array.from({ length: Math.min(payouts, 4) }, (_, i) => (
