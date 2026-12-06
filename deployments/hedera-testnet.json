@@ -1,0 +1,10 @@
+{
+  "chainId": 296,
+  "rpc": "https://testnet.hashio.io/api",
+  "explorer": "https://hashscan.io/testnet",
+  "gasPrice": "1820gwei",
+  "ProtectionPool": "0xe3aCdf1d3034bb965317F0995DF02a9AeD7a6F2a",
+  "JobEscrow": "0x7D23fA538290471Da7beF436F6d2514436e2841B",
+  "Settlement": "0x422287893806781512846a9F39341Cf2f9dfF614",
+  "settlementMinBondTinybar": 100000000
+}
