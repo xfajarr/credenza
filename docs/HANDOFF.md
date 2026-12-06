@@ -49,3 +49,8 @@ Sepolia RPC, AWS deploy keys (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS
 1. Get amrrobb's keys → run `live` (bot visibly acting) and a fresh `ENS_ENABLED=1 pnpm demo`, then `./scripts/deploy-web.sh` so market.json is fresh.
 2. README section "how the underwriter agent decides" (Hedera prize requirement).
 3. Video ≤ 5 min + ETHGlobal submission text (live demo link required for ENS prize).
+
+## 7. Server access
+- `ssh credenza@13.228.42.197` (Lightsail `parlemen-prod-01`, ap-southeast-1, Ubuntu). Passwordless sudo.
+- Authorized key: `ssh-ed25519 …Sp4N faisalfirdani01@gmail.com`. Key auth only.
+- This box is the **parlemen production** server: don't touch existing services. Remove access after the hackathon: `sudo userdel -r credenza && sudo rm /etc/sudoers.d/90-credenza`.
