@@ -11,7 +11,7 @@ import type { Job, Spread } from "@credenza/shared";
 export const C = {
   bg: "#090D24", panel: "#161C38", ice: "#F0F4FF", cyan: "#62DBFF", violet: "#A995FF", coral: "#FF8078", steel: "#2a3358",
 };
-const X = { hirer: -8, "agent-good": -4, core: 0, "agent-bad": 4, bot: 8 } as Record<string, number>;
+const X = { hirer: -6.6, "agent-good": -3.3, core: 0, "agent-bad": 3.3, bot: 6.6 } as Record<string, number>;
 type V3 = [number, number, number];
 
 /** Smoothly moves its children to `to`. */
@@ -92,7 +92,7 @@ function PriceColumn({ x, bps }: { x: number; bps: number }) {
     m.position.y = m.scale.y / 2 + 0.2;
   });
   return (
-    <group position={[x + 1.5, 0, -0.4]}>
+    <group position={[x + 1.25, 0, -0.5]}>
       <mesh ref={ref} scale={[1, 0.15, 1]}>
         <boxGeometry args={[0.45, 1, 0.45]} />
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.5} transparent opacity={0.85} />
@@ -166,7 +166,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
       <gridHelper args={[40, 40, "#1f2a5c", "#141b40"]} position={[0, 0.01, 0]} />
       {/* conveyor */}
       <mesh position={[0, 0.06, 1.6]}>
-        <boxGeometry args={[18, 0.1, 0.5]} />
+        <boxGeometry args={[15, 0.1, 0.5]} />
         <meshStandardMaterial color={C.steel} />
       </mesh>
       {cheapest && (
@@ -201,7 +201,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
             ))}
             {/* underwriter backing blocks: leave for the underwriter dock when stake is pulled */}
             {Array.from({ length: 5 }, (_, i) => (
-              <Mover key={i} speed={1.5} to={i < Math.ceil((sp?.underwriterStake ?? 0) / 40) ? [X[p] + 0.2 + (i % 3) * 0.32, 0.38 + Math.floor(i / 3) * 0.32, -1.3] : [X.bot - 0.6 + (i % 3) * 0.32 + (p === "agent-bad" ? 0 : 1.2), 0.38 + Math.floor(i / 3) * 0.32, -1.5]}>
+              <Mover key={i} speed={1.5} to={i < Math.ceil((sp?.underwriterStake ?? 0) / 40) ? [X[p] + 0.2 + (i % 3) * 0.32, 0.38 + Math.floor(i / 3) * 0.32, -1.3] : [X.bot - 1.4 + (i % 3) * 0.32 + (p === "agent-bad" ? 0 : 1.0), 0.38 + Math.floor(i / 3) * 0.32, -1.5]}>
                 <mesh>
                   <boxGeometry args={[0.28, 0.28, 0.28]} />
                   <meshStandardMaterial color={C.violet} emissive={C.violet} emissiveIntensity={0.35} />
@@ -239,7 +239,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
 export default function FactoryView(props: { spreads: Spread[]; job?: Job; payouts: number }) {
   return (
     <div className="scene">
-      <Canvas shadows camera={{ position: [0, 7.5, 13], fov: 42 }} onCreated={({ camera }) => camera.lookAt(0, 0.8, 0)}>
+      <Canvas shadows camera={{ position: [0, 3.6, 8.4], fov: 55 }} onCreated={({ camera }) => camera.lookAt(0, 0.9, 0)}>
         <Scene {...props} />
       </Canvas>
     </div>
