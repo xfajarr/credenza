@@ -7,6 +7,7 @@ import { HASHSCAN } from "../data/hedera";
 import { MODE, useLiveMarket, type LiveState } from "../data/source";
 import AgentsPanel from "./AgentsPanel";
 import AgentProfile from "./AgentProfile";
+import { ago, stamp } from "../data/time";
 import { ENS_APP, ensName } from "../data/ens";
 import FactoryView, { C } from "./Scene";
 import * as I from "./icons";
@@ -114,6 +115,7 @@ export default function App() {
               <ul className="feed">
                 {decisions?.map((d) => (
                   <li key={d.sequence ?? `${d.ts}-${d.provider}-${d.action}`}>
+                    <time title={stamp(d.ts)}>{ago(d.ts)}</time>
                     <span className={`action ${d.action}`}>{d.action}</span> <b>{d.provider}</b>
                     <span className="muted"> {d.reason}</span>
                     {d.sequence !== undefined && live.config && (
@@ -260,8 +262,10 @@ function SpreadTable({
 }
 
 function JobRow({ job, live }: { job: Job; live: boolean }) {
+  const ts = (job as Job & { ts?: number }).ts;
   return (
     <li>
+      <time title={stamp(ts)}>{ago(ts) || "–"}</time>
       <span>#{job.id}</span> <span>{job.provider}</span> <span className="muted">{job.amount} HBAR</span>
       <span className={`status ${job.status}`}>{job.status}</span>
       {live &&

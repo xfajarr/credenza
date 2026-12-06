@@ -7,6 +7,7 @@ import { AgentBad, AgentGood, Recruiter, Underwriter, type Beat } from "./Charac
 import { ENS_APP, ensName, useEns } from "../data/ens";
 import { HASHSCAN } from "../data/hedera";
 import { Close } from "./icons";
+import { ago, stamp } from "../data/time";
 
 type Decision = BotDecision & { sequence?: number };
 const IDLE: Beat = { gag: "idle", n: 0 };
@@ -47,6 +48,12 @@ export default function AgentProfile({
   const myJobs = (jobs ?? []).filter((j) => id === "hirer" || id === "bot" || j.provider === id);
   const myDecisions = (decisions ?? []).filter((d) => id === "bot" || d.provider === id);
 
+  type Item = { kind: "job"; j: Job; ts: number } | { kind: "dec"; d: Decision; ts: number };
+  const timeline: Item[] = [
+    ...myJobs.map((j) => ({ kind: "job" as const, j, ts: (j as Job & { ts?: number }).ts ?? 0 })),
+    ...myDecisions.map((d) => ({ kind: "dec" as const, d, ts: d.ts })),
+  ].sort((x, y) => y.ts - x.ts);
+
   const facts: [string, React.ReactNode][] = sp
     ? [
         ["Spread", <b key="s" className={sp.bps > 500 ? "bad" : "good"}>{pct(sp.bps)}{cheapest === id ? " · hired next" : ""}</b>],
@@ -77,26 +84,29 @@ export default function AgentProfile({
             <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
-        <h2>Activity</h2>
+        <h2>Activity <span className="muted small">· {timeline.length}</span></h2>
         {!myJobs.length && !myDecisions.length && <p className="muted small">Nothing yet.</p>}
-        <ul className="feed">
-          {myJobs.map((j) => (
-            <li key={`j${j.id}`}>
-              <span className={`status ${j.status}`}>{j.status}</span> job #{j.id} · {j.amount} HBAR
-              {id === "hirer" || id === "bot" ? <span className="muted"> → {j.provider}</span> : null}
-              {live && j.txHash && <a className="small" href={`${HASHSCAN}/transaction/${j.txHash}`} target="_blank" rel="noreferrer">tx ↗</a>}
-            </li>
-          ))}
-          {myDecisions.map((d) => (
-            <li key={`d${d.sequence ?? d.ts}${d.provider}`}>
-              <span className={`action ${d.action}`}>{d.action}</span>
-              {id === "bot" && <b>{d.provider}</b>}
-              <span className="muted"> {d.reason}</span>
-              {d.sequence !== undefined && topicId && (
-                <a className="small" href={`${HASHSCAN}/topic/${topicId}/message/${d.sequence}`} target="_blank" rel="noreferrer">#{d.sequence} ↗</a>
-              )}
-            </li>
-          ))}
+        <ul className="feed pscroll">
+          {timeline.map((it) =>
+            it.kind === "job" ? (
+              <li key={`j${it.j.id}`}>
+                <time title={stamp(it.ts)}>{ago(it.ts) || "–"}</time>
+                <span className={`status ${it.j.status}`}>{it.j.status}</span> job #{it.j.id} · {it.j.amount} HBAR
+                {id === "hirer" || id === "bot" ? <span className="muted"> → {it.j.provider}</span> : null}
+                {live && it.j.txHash && <a className="small" href={`${HASHSCAN}/transaction/${it.j.txHash}`} target="_blank" rel="noreferrer">tx ↗</a>}
+              </li>
+            ) : (
+              <li key={`d${it.d.sequence ?? it.d.ts}${it.d.provider}`}>
+                <time title={stamp(it.ts)}>{ago(it.ts)}</time>
+                <span className={`action ${it.d.action}`}>{it.d.action}</span>
+                {id === "bot" && <b>{it.d.provider}</b>}
+                <span className="muted"> {it.d.reason}</span>
+                {it.d.sequence !== undefined && topicId && (
+                  <a className="small" href={`${HASHSCAN}/topic/${topicId}/message/${it.d.sequence}`} target="_blank" rel="noreferrer">#{it.d.sequence} ↗</a>
+                )}
+              </li>
+            ),
+          )}
         </ul>
       </div>
     </aside>

@@ -115,7 +115,7 @@ export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
   const [spreadHex, countHex, logs, topic] = await Promise.all([
     Promise.all(providers.map((p) => call(cfg.market, SEL.getSpread + pad(cfg.actors[p]!)))),
     call(cfg.market, SEL.jobCount),
-    getJson<{ logs: { topics: string[]; transaction_hash: string }[] }>(
+    getJson<{ logs: { topics: string[]; transaction_hash: string; timestamp?: string }[] }>(
       `${MIRROR}/contracts/${cfg.market}/results/logs?order=desc&limit=100`,
     ),
     getJson<{ messages: { sequence_number: number; message: string }[] }>(
@@ -124,10 +124,15 @@ export async function fetchLive(cfg: MarketConfig): Promise<LiveData> {
   ]);
   const count = Number(BigInt(countHex));
   const tx = jobTxHashes([...logs.logs].reverse());
+  // last on-chain event time per job (unix seconds), for "when it happened"
+  const when = new Map<number, number>();
+  for (const l of [...logs.logs].reverse()) {
+    if (l.topics[1] && l.timestamp) when.set(Number(BigInt(l.topics[1])), Math.floor(Number(l.timestamp)));
+  }
   const jobHex = await Promise.all(Array.from({ length: count }, (_, i) => call(cfg.market, SEL.getJob + pad(BigInt(i)))));
   return {
     spreads: providers.map((p, i) => decodeSpread(p, spreadHex[i]!)),
-    jobs: jobHex.map((h, i) => decodeJob(i, h, names, tx.get(i))).reverse(),
+    jobs: jobHex.map((h, i) => ({ ...decodeJob(i, h, names, tx.get(i)), ts: when.get(i) })).reverse(),
     decisions: decodeMessages(topic.messages).reverse(),
   };
 }

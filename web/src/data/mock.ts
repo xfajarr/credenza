@@ -37,7 +37,8 @@ export function nextStep(s: MarketState, step: number): MarketState {
     testHash: "0x3f9a…c21e",
     status,
     txHash: `0x${Math.random().toString(16).slice(2).padEnd(12, "0")}`,
-  });
+    ts: now(),
+  }) as Job;
 
   switch (step) {
     case 0: // hirer picks the cheapest spread
@@ -79,5 +80,5 @@ export const STEP_LABELS = [
 ];
 
 function setStatus(jobs: Job[], status: Job["status"]): Job[] {
-  return jobs.map((j, i) => (i === 0 ? { ...j, status } : j));
+  return jobs.map((j, i) => (i === 0 ? ({ ...j, status, ts: now() } as Job) : j));
 }

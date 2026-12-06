@@ -194,3 +194,9 @@ button { color: #fff; }
 .pfacts dt { color: var(--dim); text-transform: uppercase; font-size: 10px; letter-spacing: .1em; align-self: center; }
 .pfacts dd { margin: 0; }
 .hint { position: absolute; z-index: 20; left: 50%; transform: translateX(-50%); bottom: 82px; font-size: 11px; color: var(--dim); background: #ffffffcc; padding: 3px 10px; border-radius: 999px; pointer-events: none; }
+/* profile: header fixed, activity scrolls on its own */
+.panel.profile { display: flex; flex-direction: column; overflow: hidden; }
+.profile .pbody { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.profile .pscroll { flex: 1; min-height: 0; overflow-y: auto; max-height: none; padding-right: 4px; scrollbar-width: thin; }
+.profile .pfacts div { padding: 5px 0; }
+.feed time { font-size: 10px; color: var(--dim); min-width: 52px; letter-spacing: .04em; }
