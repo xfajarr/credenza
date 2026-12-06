@@ -15,10 +15,9 @@ pnpm install
 ```
 
 ## 2. Secrets (NOT in git)
-`.env` lives at the repo root. It is shipped separately as `credenza.env.gpg` (encrypted).
-The passphrase is sent through a different channel.
+`.env` lives at the repo root (gitignored). It is shipped separately as `credenza-handoff.env`:
 ```bash
-gpg --decrypt credenza.env.gpg > .env
+cp /path/to/credenza-handoff.env .env
 ```
 Contents (names only): Hedera wallets (DEPLOYER, RECRUITER, PROVIDER, PROVIDER2, UW_A, UW_B, RUNNER),
 Sepolia RPC, AWS deploy keys (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET`,
