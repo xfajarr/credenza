@@ -31,3 +31,12 @@ Host the dashboard, record the video from a fresh `MARKET=hedera` demo run, writ
 
 ## Handoff (19:30 WIB)
 See docs/HANDOFF.md to continue on another machine.
+
+## Rust LLM underwriter (20:05 WIB)
+- [x] `agents-rs/` `credenza-agent` (Rust, alloy 2.7): market client, invoice/test-suite port (testHash matches TS), rule port + guardrails + Claude reasoning step, HCS via `agents/scripts/hcs-pipe.ts`, `live` / `once` (+ `--traffic`), 18 unit tests.
+- [x] Fresh actors (setup, operator = DEPLOYER 0.0.11761358): hirer 0.0.11762582, agent-good 0.0.11762583, agent-bad 0.0.11762584, bot 0.0.11762585. HCS topic **0.0.11762586**.
+- [x] Fresh market **0x02655ebc1af13ad8238a0eb9448ecf74820e4505** seeded with `SEED_ONLY=1 MARKET=hedera pnpm demo`; dashboard redeployed.
+- [x] E2E on testnet from Rust: job 0 agent-bad pass → job 1 canary, agent-bad FAILED (payee 0xBAD…) → settle refunds hirer → bot withdraws from agent-bad (HCS #3) → spread up.
+- [x] Agent running 24/7 on the AWS box (`ssh credenza@13.228.42.197`, tmux `agent`, `~/agent.log`), `live --no-traffic` to save the hirer's HBAR.
+- [ ] `ANTHROPIC_API_KEY` (waiting on a teammate). Until then decisions are `by: "rule"`. When it lands: add to `.env` locally + `scp .env` to the server, restart tmux, then a fresh `SEED_ONLY` market + `credenza-agent live` for the video so the LLM makes the canary call on camera.
+- [ ] Video ≤ 5 min, ETHGlobal submission.
