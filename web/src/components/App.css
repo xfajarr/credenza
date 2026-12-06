@@ -222,3 +222,13 @@ button { color: #fff; }
 .others a { font-size: 11px; white-space: nowrap; }
 .pick, .acard-top a.small { white-space: nowrap; }
 .acard-top a.small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.ensby { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #0080BC; }
+.ahead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.tip { position: relative; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; cursor: help; font-weight: 700; color: var(--ice); text-transform: none; }
+.tipbox { position: absolute; right: 0; top: 24px; width: 280px; z-index: 40; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; box-shadow: 0 10px 30px #1a204022;
+  font-size: 12px; line-height: 1.5; letter-spacing: 0; text-transform: none; color: #3b4266; font-weight: 400; opacity: 0; pointer-events: none; transform: translateY(-4px) scale(.97); transition: opacity .15s, transform .25s cubic-bezier(.34,1.5,.64,1); }
+.tip:hover .tipbox, .tip:focus .tipbox { opacity: 1; transform: none; }
+/* hide scrollbars everywhere, keep scrolling */
+* { scrollbar-width: none !important; }
+*::-webkit-scrollbar { display: none !important; }
+.ahead { justify-content: flex-start; gap: 8px; padding-right: 30px; } .ahead .tipbox { left: -120px; right: auto; }

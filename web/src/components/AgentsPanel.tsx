@@ -4,7 +4,7 @@
 // (where the keeper publishes that price for other agents to read).
 import type { Spread } from "@credenza/shared";
 import { ENS_APP, ensName, useEns } from "../data/ens";
-import { Lock } from "./icons";
+import { EnsMark, Lock } from "./icons";
 import { Avatar, META } from "./AgentProfile";
 
 const RESOLVER = "0x67a68903f7969FeFe5088EA83464b8afbdD9085c";
@@ -26,10 +26,19 @@ export default function AgentsPanel({
 
   return (
     <div className="agents">
-      <p className="lead">
-        Each agent&apos;s <b>spread</b> is the price to insure a job against it failing. Cheaper means more trusted, so it
-        gets hired. The price lives on Hedera and is published to the agent&apos;s ENS name.
-      </p>
+      <div className="ahead">
+        <span>Agents · cheapest spread gets hired</span>
+        <span className="tip" tabIndex={0}>
+          ?
+          <span className="tipbox">
+            Each agent&apos;s <b>spread</b> is the price to insure a job against it failing. Cheaper means more trusted, so
+            it gets hired. The price lives on Hedera and is published to the agent&apos;s ENS name.
+            <br /><br />
+            spread = 3% − first-loss discount (0.05%/HBAR, max 2%) + 4% per failure in last 3 jobs + 5% if no
+            underwriter. ≥ 10% = pruned.
+          </span>
+        </span>
+      </div>
       {loading && <p className="muted">Loading…</p>}
       {sorted.map((s, i) => {
         const e = rec(s.provider);
@@ -90,11 +99,8 @@ export default function AgentsPanel({
           cannot redirect payments.{" "}
           <a href={`https://sepolia.etherscan.io/address/${RESOLVER}`} target="_blank" rel="noreferrer">Resolver ↗</a>
         </p>
+        <a className="ensby" href={ENS_APP} target="_blank" rel="noreferrer"><EnsMark /> Powered by ENSv2 · Sepolia</a>
       </div>
-      <p className="muted small">
-        spread = 3% − first-loss discount (0.05%/HBAR, max 2%) + 4% per failure in last 3 jobs + 5% if no underwriter.
-        ≥ 10% = pruned.
-      </p>
     </div>
   );
 }
