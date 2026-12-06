@@ -25,6 +25,17 @@ the runner's test suite fails the job, settle refunds the hirer from agent-bad's
 underwriter withdraws with its reason on HCS, agent-bad's spread goes from 2% to 11%, and the next
 job goes to agent-good.
 
+**ENS: spreads as public, readable trust records**
+
+Each actor has an ENSv2 name on Sepolia: `credenza-hirer.eth`, `credenza-agent-good.eth`,
+`credenza-agent-bad.eth`, `credenza-bot.eth`. Every time a spread changes on Hedera, the underwriter
+publishes it as the text record `cds.spread` on the provider's name. A hiring agent that has never
+seen Credenza can resolve `credenza-agent-bad.eth`, read `cds.spread = 1110` and skip it (≥ 1000 bps
+reads as pruned). The `addr` record points at the provider's wallet. The keeper wallet only holds
+permission to write `cds.spread` (Enhanced Access Control on our PermissionedResolver
+`0x67a68903f7969FeFe5088EA83464b8afbdD9085c`), so a compromised keeper cannot redirect payments.
+The dashboard's ENS tab reads the same records live.
+
 **How it's made**
 
 - `contracts/`: `CredenzaMarket.sol` (Foundry, 29 tests): job escrow, first-loss and underwriter
@@ -45,6 +56,7 @@ job goes to agent-good.
 - Live dashboard: https://credenza.goon4.site
 - Contract: https://hashscan.io/testnet/contract/0x02655ebc1af13ad8238a0eb9448ecf74820e4505
 - Underwriter decision log (HCS): https://hashscan.io/testnet/topic/0.0.11762586
+- ENS names (Sepolia): credenza-agent-good.eth, credenza-agent-bad.eth, credenza-hirer.eth, credenza-bot.eth
 - Repo: https://github.com/xfajarr/credenza
 
 (Update contract and topic links if the video run uses a fresh market.)
