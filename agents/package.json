@@ -7,7 +7,11 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "setup": "tsx scripts/setup-hedera.ts",
-    "demo": "tsx src/demo.ts"
+    "demo": "tsx src/demo.ts",
+    "ens:register": "tsx src/ens.ts register",
+    "ens:subnames": "tsx src/ens.ts subnames",
+    "ens:keeper": "tsx src/ens.ts keeper",
+    "ens:read": "tsx src/ens.ts read"
   },
   "dependencies": {
     "@credenza/shared": "workspace:*",
