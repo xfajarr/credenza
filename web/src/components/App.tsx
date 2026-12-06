@@ -164,6 +164,16 @@ function Dock({ tabs, tab, onPick }: { tabs: { id: Tab; label: string; icon: Rea
   );
 }
 
+/** Hedera mark: dark disc with the two-crossbar H. */
+function HederaLogo() {
+  return (
+    <svg className="hbar" viewBox="0 0 32 32" width="16" height="16" aria-label="Hedera">
+      <circle cx="16" cy="16" r="16" fill="#222222" />
+      <path d="M10 8.5h2.4v4.2h7.2V8.5H22v15h-2.4v-4.3h-7.2v4.3H10zm2.4 6.2v2.6h7.2v-2.6z" fill="#fff" />
+    </svg>
+  );
+}
+
 /** Compact live badge; hover or click reveals contract, topic and last update. */
 function LiveBar({ live }: { live: LiveState }) {
   const [open, setOpen] = useState(false);
@@ -171,7 +181,7 @@ function LiveBar({ live }: { live: LiveState }) {
   return (
     <div className={`livebar ${open ? "open" : ""}`} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button className={`badge ${live.stale ? "stale" : "live"}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <i className="pulse" /> {live.stale ? "STALE" : "LIVE · HEDERA"}
+        <i className="pulse" /> <HederaLogo /> {live.stale ? "STALE" : "LIVE · HEDERA"}
       </button>
       <div className="livepop" role="dialog">
         {live.config && (

@@ -127,6 +127,45 @@ function ParcelStreet({ jobs, z }: { jobs: Job[]; z: number }) {
   );
 }
 
+/** Puffy drifting cloud made of spheres. */
+function Cloud({ x, y, z, s = 1, speed = 0.15 }: { x: number; y: number; z: number; s?: number; speed?: number }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const span = 50;
+    ref.current.position.x = ((x + clock.elapsedTime * speed * 10 + span / 2) % span) - span / 2;
+    ref.current.position.y = y + Math.sin(clock.elapsedTime * 0.4 + x) * 0.15;
+  });
+  return (
+    <group ref={ref} position={[x, y, z]} scale={s}>
+      {[[0, 0, 0, 1], [0.9, -0.15, 0.1, 0.75], [-0.9, -0.2, 0, 0.7], [0.4, 0.45, -0.1, 0.7], [-0.4, 0.35, 0.1, 0.6]].map(([px, py, pz, r], i) => (
+        <mesh key={i} position={[px, py, pz]} scale={[1, 0.8, 0.8]}><sphereGeometry args={[r, 18, 14]} /><meshStandardMaterial color="#ffffff" roughness={1} /></mesh>
+      ))}
+    </group>
+  );
+}
+
+/** Hot-air balloon that bobs and slowly drifts. */
+function Balloon({ x, y, z, color, s = 1 }: { x: number; y: number; z: number; color: string; s?: number }) {
+  const ref = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const t = clock.elapsedTime;
+    ref.current.position.set(x + Math.sin(t * 0.15 + x) * 2, y + Math.sin(t * 0.7 + x) * 0.35, z);
+    ref.current.rotation.z = Math.sin(t * 0.7 + x) * 0.06;
+  });
+  return (
+    <group ref={ref} scale={s}>
+      <mesh scale={[1, 1.15, 1]}><sphereGeometry args={[0.7, 20, 16]} /><meshStandardMaterial color={color} roughness={0.6} /></mesh>
+      {[0, 1, 2].map((i) => (
+        <mesh key={i} rotation={[0, (i * Math.PI) / 3, 0]} scale={[1.01, 1.16, 0.12]}><sphereGeometry args={[0.7, 20, 16]} /><meshStandardMaterial color="#ffffff" roughness={0.6} /></mesh>
+      ))}
+      {[-0.15, 0.15].map((px) => <mesh key={px} position={[px, -0.95, 0]}><cylinderGeometry args={[0.01, 0.01, 0.4]} /><meshStandardMaterial color="#1a2040" /></mesh>)}
+      <mesh position={[0, -1.2, 0]}><boxGeometry args={[0.32, 0.22, 0.32]} /><meshStandardMaterial color="#9a7b5b" /></mesh>
+    </group>
+  );
+}
+
 export default function City({ jobs = [] }: { jobs?: Job[] }) {
   const blocks = useMemo(() => {
     const out: { x: number; z: number; w: number; d: number; h: number; color: string }[] = [];
@@ -173,6 +212,14 @@ export default function City({ jobs = [] }: { jobs?: Job[] }) {
           {[-0.6, 0.6].map((px) => <mesh key={px} position={[px, 0.17, 0]}><boxGeometry args={[0.06, 0.34, 0.36]} />{mat(L.ink, 0.5)}</mesh>)}
         </group>
       ))}
+      {/* sky life */}
+      <Cloud x={-6} y={8.5} z={-14} s={1.3} speed={0.12} />
+      <Cloud x={4} y={9.6} z={-18} s={1.6} speed={0.08} />
+      <Cloud x={14} y={8} z={-15} s={1.1} speed={0.1} />
+      <Cloud x={-16} y={9.2} z={-20} s={1.8} speed={0.06} />
+      <Balloon x={-2.5} y={8.2} z={-12} color={L.coral} s={0.9} />
+      <Balloon x={7} y={9.5} z={-16} color={L.cyan} s={1.1} />
+      <Balloon x={-11} y={7.4} z={-13} color={L.violet} s={0.8} />
       <ParcelStreet jobs={jobs} z={4.4} />
     </group>
   );

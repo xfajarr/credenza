@@ -153,3 +153,4 @@ button { color: #fff; }
 .livebar.open .livepop { opacity: 1; transform: none; pointer-events: auto; }
 .livepop span { display: inline-block; width: 78px; color: var(--dim); text-transform: uppercase; font-size: 10px; letter-spacing: .1em; }
 .hud .scene { background-color: #e9eefa; background-size: cover; background-position: center bottom; }
+.hbar { display: block; }
