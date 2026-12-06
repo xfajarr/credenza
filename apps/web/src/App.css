@@ -20,3 +20,9 @@ th { font-weight: 500; color: #9a9a9a; font-size: 13px; }
 .status.failed, .action.withdraw { color: #f87171; }
 .muted { color: #8a8a8a; }
 a { color: #7aa7ff; }
+.badge.live { border-color: #1f6b3a; color: #4ade80; }
+.badge.stale { border-color: #6b1e1e; color: #f87171; }
+.controls a { font-size: 13px; }
+.small { font-size: 12px; }
+.delta { font-size: 12px; color: #fbbf24; font-weight: 400; }
+.pick { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #13361f; color: #4ade80; margin-left: 6px; }

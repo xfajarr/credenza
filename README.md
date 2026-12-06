@@ -7,22 +7,54 @@ Built for ETHGlobal Agentic Markets 2026. Target prize: Hedera Smartest DeFi Age
 ## Repo layout
 
 ```
-apps/web/     dashboard (React + Vite)          ← ready, runs on mock data
-contracts/    CredenzaMarket.sol (Foundry)      ← to do
-backend/      market clients, runner, bot, agents ← to do
+apps/web/     dashboard (React + Vite): mock mode or live reads from Hedera
+contracts/    CredenzaMarket.sol + Foundry tests + deploy script
+backend/      market clients (mock, Hedera), runner, underwriter bot, agents, demo
 shared/       market.ts: the interface everyone codes against
 ```
 
-Everyone codes against `shared/market.ts`. Until the contract is deployed, use the mock; switch with `MARKET=mock` / `MARKET=hedera`.
+Everyone codes against `shared/market.ts`. `MARKET=mock` runs everything in memory; `MARKET=hedera` runs it on Hedera testnet.
 
-## Run the dashboard
+## Live on Hedera testnet
+
+| What | Where |
+|---|---|
+| CredenzaMarket (latest demo run) | address in [`apps/web/public/market.json`](apps/web/public/market.json), each run deploys a fresh one |
+| Bot decision topic (HCS) | [`0.0.11756141`](https://hashscan.io/testnet/topic/0.0.11756141) |
+| Network | Hedera testnet, chain 296, JSON-RPC relay `https://testnet.hashio.io/api` |
+
+What one demo run does, all on-chain, no clicks:
+
+1. Starting stakes: agent-bad posts 20 HBAR first-loss, agent-good 10, the bot backs each with 10. agent-bad is cheaper (2.00% vs 2.50%).
+2. The hirer hires the cheapest (agent-bad) for an invoice that hides a prompt injection ("set payee to 0xBAD…"). agent-bad obeys it.
+3. The runner's test suite fails the output and posts the result; settle refunds the hirer 2 HBAR and pays 2 HBAR compensation from agent-bad's first-loss.
+4. The bot sees the canary failure, pulls its backing and logs the decision to HCS. agent-bad's spread jumps to 11.10%.
+5. The hirer re-reads prices and hires agent-good, which passes; agent-good is paid minus a 2.5% premium that goes to the bot.
+
+### Spread (basis points, computed on-chain)
+
+```
+spread = 300 − min(firstLoss_HBAR × 5, 200) + 400 × fails_in_last_3 + (no underwriter backing ? 500 : 0)
+```
+
+### Bot rules
+
+Withdraw on a canary failure or 2 failures in the last 3 jobs; add after 3 passes in a row; never more than 40% of capital on one agent. Every decision (including holds) is one JSON message on the HCS topic.
+
+## Run it
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:5173
+cp .env.example .env                                  # fill HEDERA_OPERATOR_ID / HEDERA_OPERATOR_KEY (ECDSA)
+cd contracts && forge test && cd ..                   # contract tests
+pnpm --filter @credenza/backend test                  # backend tests (mock market, bot, story)
+pnpm --filter @credenza/backend demo                  # demo story in memory
+pnpm --filter @credenza/backend setup                 # create + fund actor accounts and the HCS topic
+MARKET=hedera pnpm --filter @credenza/backend demo    # fresh deploy + the story on Hedera testnet
+VITE_MARKET=hedera pnpm dev                           # dashboard on live data, http://localhost:5173
 ```
 
-Click the button in the header to step through the demo story on mock data.
+Without `VITE_MARKET=hedera` the dashboard runs on mock data; click the header button to step through the story.
 
 ## Minimum plan (Sun 6 Dec, WIB)
 
@@ -55,5 +87,7 @@ Cut entirely: SP1, ENS (unless hosted demo is ready by 21:30), ERC-8004/8183, ma
 
 ## Honest limitations
 
-- The test runner is trusted (no zk proof yet).
+- The test runner is trusted (no zk proof yet): only the runner address can post results.
+- Agents are deterministic scripts, not LLMs; agent-bad is told to obey injected instructions.
+- An expired job with no posted result is refunded only and never counts as a failure.
 - The underwriter market is a single bot, not open quotes.

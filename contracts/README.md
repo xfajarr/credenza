@@ -1,18 +1,15 @@
 # contracts
 
-Owner: Smart contract. Due 10:00 WIB.
-
-Not scaffolded yet. To start:
+`src/CredenzaMarket.sol`: job escrow in native HBAR, provider first-loss stake, underwriter backing, runner-posted results, settlement and the on-chain spread.
 
 ```bash
-cd contracts
-forge init --no-git --force .
+forge test                      # 21 tests: compensation, shortfall, caps, expiry, access, reentrancy, spread
+PRIVATE_KEY=0x... forge script script/Deploy.s.sol --rpc-url hedera --broadcast   # HEDERA_TESTNET_RPC must be set
 ```
 
-Build `src/CredenzaMarket.sol`: job escrow, first-loss stake, underwriter stake, requestWithdraw, postResult, settle, getSpread, and the events in `../shared/market.ts`.
+The backend demo deploys a fresh market per run from `out/` (run `forge build` first, then regenerate `backend/src/market/abi.ts` if the contract changes).
 
-Hedera testnet notes:
-- Chain ID 296. RPC: https://testnet.hashio.io/api
-- Inside a contract, `msg.value` is in tinybars (8 decimals), not wei. `1 ether` in Solidity means 10^10 HBAR. Use plain integers.
-- Use ECDSA accounts (EVM address alias), not ED25519, or JSON-RPC signing will not work.
-- Copy the ABI to `backend/` after every deploy, and put the address in the root README.
+Hedera notes:
+- Chain 296, RPC https://testnet.hashio.io/api.
+- Inside a contract `msg.value` is in tinybars (1 HBAR = 1e8). The constructor takes `UNIT` = one HBAR in those units (1e8 on Hedera, 1e18 in the Foundry tests) for the spread formula.
+- Accounts must be ECDSA with an EVM alias for JSON-RPC signing.
