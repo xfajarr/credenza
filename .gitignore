@@ -10,3 +10,8 @@ dist
 contracts/out
 contracts/cache
 contracts/broadcast
+
+# next
+.next
+next-env.d.ts
+*.tsbuildinfo
