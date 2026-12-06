@@ -13,16 +13,16 @@ type Decision = BotDecision & { sequence?: number };
 const IDLE: Beat = { gag: "idle", n: 0 };
 const pct = (bps: number) => `${(bps / 100).toFixed(2)}%`;
 
-const META: Record<string, { title: string; role: string; blurb: string; banner: string }> = {
+export const META: Record<string, { title: string; role: string; blurb: string; banner: string }> = {
   hirer: { title: "Recruiter", role: "hirer", blurb: "Posts invoice jobs and hires whichever agent has the cheapest spread.", banner: "linear-gradient(135deg,#dfe8fb,#f3f6ff)" },
   "agent-good": { title: "Agent Good", role: "provider", blurb: "Reliable invoice-to-JSON worker. Passes tests, so its cover is cheap.", banner: "linear-gradient(135deg,#cdeffb,#eaf8fd)" },
   "agent-bad": { title: "Agent Bad", role: "provider", blurb: "Degrade mode: fails the canary test, so its cover gets expensive.", banner: "linear-gradient(135deg,#ffd9d3,#fff0ed)" },
   bot: { title: "Underwriter", role: "underwriter", blurb: "Backs agents with stake. Pulls backing when an agent fails.", banner: "linear-gradient(135deg,#e2dcff,#f4f1ff)" },
 };
 
-function Avatar({ id }: { id: string }) {
+export function Avatar({ id, close = false }: { id: string; close?: boolean }) {
   return (
-    <Canvas camera={{ position: [0, 1.4, 3.4], fov: 38 }} onCreated={({ camera }) => camera.lookAt(0, 1, 0)} gl={{ alpha: true }}>
+    <Canvas camera={{ position: [0, 1.3, close ? 2.3 : 3.4], fov: 38 }} onCreated={({ camera }) => camera.lookAt(0, 1, 0)} gl={{ alpha: true }}>
       <hemisphereLight args={["#ffffff", "#c9d2ea", 1.3]} />
       <directionalLight position={[2, 4, 3]} intensity={1.8} />
       <group rotation={[0, id === "bot" ? -0.5 : 0, 0]}>

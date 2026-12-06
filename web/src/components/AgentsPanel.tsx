@@ -5,6 +5,7 @@
 import type { Spread } from "@credenza/shared";
 import { ENS_APP, ensName, useEns } from "../data/ens";
 import { Lock } from "./icons";
+import { Avatar, META } from "./AgentProfile";
 
 const RESOLVER = "0x67a68903f7969FeFe5088EA83464b8afbdD9085c";
 const pct = (bps: number) => `${(bps / 100).toFixed(2)}%`;
@@ -38,8 +39,9 @@ export default function AgentsPanel({
         const d = delta[s.provider];
         return (
           <div key={s.provider} className={`acard ${s.bps > 500 ? "risky" : "safe"}`}>
-            <div className="acard-top">
-              <div>
+            <div className="acard-top" style={{ background: META[s.provider]?.banner }}>
+              <div className="aav"><Avatar id={s.provider} close /></div>
+              <div className="aid">
                 <div className="aname">
                   {s.provider} {i === 0 && <span className="pick">hired next</span>}
                 </div>
@@ -73,7 +75,8 @@ export default function AgentsPanel({
         {others.map((a) => {
           const e = rec(a);
           return (
-            <a key={a} href={`${ENS_APP}/${ensName(a)}`} target="_blank" rel="noreferrer">
+            <a key={a} href={`${ENS_APP}/${ensName(a)}`} target="_blank" rel="noreferrer" style={{ background: META[a]?.banner }}>
+              <i className="aav sm"><Avatar id={a} close /></i>
               <span>{e?.role ?? (a === "bot" ? "underwriter" : "hirer")}</span> {ensName(a)} ↗
             </a>
           );

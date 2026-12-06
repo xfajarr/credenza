@@ -209,3 +209,16 @@ button { color: #fff; }
 .caption b { font: 700 14px var(--font-display), monospace; }
 .caption span { font-size: 13px; color: #3b4266; }
 .caption em { font-style: normal; font-size: 10px; color: var(--dim); letter-spacing: .1em; text-transform: uppercase; }
+/* agent card avatars */
+.acard { padding: 0 0 10px; overflow: hidden; }
+.acard > :not(.acard-top) { margin-left: 12px; margin-right: 12px; }
+.acard-top { align-items: center; padding: 8px 12px 8px 6px; margin-bottom: 10px; }
+.acard-top .aid { flex: 1; min-width: 0; }
+.aav { width: 64px; height: 64px; flex: none; display: block; }
+.aav.sm { width: 40px; height: 40px; float: left; margin: -4px 6px -4px -4px; }
+.others a { display: block; overflow: hidden; }
+.aav { width: 72px; height: 72px; margin: -6px 0; }
+.aav.sm { width: 44px; height: 44px; }
+.others a { font-size: 11px; white-space: nowrap; }
+.pick, .acard-top a.small { white-space: nowrap; }
+.acard-top a.small { display: block; overflow: hidden; text-overflow: ellipsis; }
