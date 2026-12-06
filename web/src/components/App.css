@@ -378,3 +378,12 @@ button { color: #fff; }
 .stake-btn.compact { display: inline-flex; width: auto; height: 26px; margin: 6px 0 0 10px; padding: 0 12px 0 26px; font-size: 10px; letter-spacing: .12em; box-shadow: 0 3px 8px #1a204022; }
 .stake-btn.compact .stake-tile { width: 34px; height: 34px; left: -12px; top: -6px; }
 .stake-btn.compact .stake-tile img { width: 34px; height: 34px; }
+
+/* loading veil while the 3D scene compiles its first frame */
+.scene { position: relative; }
+.scene-loading { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: var(--font-ui); font-size: 13px; letter-spacing: .06em; color: var(--dim); pointer-events: none; }
+.scene-loading .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--cyan); animation: scene-spin .8s linear infinite; }
+@keyframes scene-spin { to { transform: rotate(360deg); } }
+.badge.replay { border-color: #c9b6f5; color: #6a4fd1; background: #ffffffcc; }
+/* topbar wraps to two rows here: keep panels below the wallet button */
+@media (max-width: 1100px) { .panel { top: 118px; } }
