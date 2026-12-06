@@ -31,6 +31,8 @@ pub struct Agent {
     invoices: Vec<Invoice>,
     canaries: BTreeSet<String>,
     last_job_count: Option<u64>,
+    /// Spreads last published to ENS (ENS_KEEPER=1), to publish only on change.
+    ens_published: Option<Vec<u64>>,
 }
 
 fn now() -> u64 {
@@ -92,6 +94,7 @@ impl Agent {
             invoices,
             canaries,
             last_job_count: None,
+            ens_published: None,
         })
     }
 
@@ -250,7 +253,16 @@ impl Agent {
                 Err(e) => warn!("HCS log failed: {e:#}"),
             }
         }
-        self.write_market_json(logged).await
+        let spreads = self.write_market_json(logged).await?;
+        if config::env("ENS_KEEPER").is_some_and(|v| v != "0")
+            && self.ens_published.as_ref() != Some(&spreads)
+        {
+            match self.publish_ens().await {
+                Ok(()) => self.ens_published = Some(spreads),
+                Err(e) => warn!("ENS keeper failed: {e:#}"),
+            }
+        }
+        Ok(())
     }
 
     async fn traffic(&mut self) -> Result<()> {
@@ -322,7 +334,35 @@ impl Agent {
 
     /// Keeps `web/public/market.json` current for a dashboard redeploy (the live site
     /// reads chain and HCS directly; this file only tells it where to look).
-    async fn write_market_json(&mut self, logged: Vec<serde_json::Value>) -> Result<()> {
+    /// Publishes each provider's spread as `cds.spread` on its ENSv2 name (Sepolia) through the
+    /// TS keeper, which reads the `market.json` this tick just wrote.
+    async fn publish_ens(&self) -> Result<()> {
+        let agents = self.root.join("agents");
+        let out = tokio::time::timeout(
+            Duration::from_secs(120),
+            tokio::process::Command::new(agents.join("node_modules/.bin/tsx"))
+                .args(["src/ens.ts", "keeper"])
+                .current_dir(&agents)
+                .output(),
+        )
+        .await
+        .map_err(|_| anyhow::anyhow!("timed out after 120s"))??;
+        let text = String::from_utf8_lossy(&out.stdout);
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            info!("  ens: {line}");
+        }
+        anyhow::ensure!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+                .lines()
+                .last()
+                .unwrap_or("keeper failed")
+        );
+        Ok(())
+    }
+
+    async fn write_market_json(&mut self, logged: Vec<serde_json::Value>) -> Result<Vec<u64>> {
         let jobs = self.bot.list_jobs().await?;
         let mut spreads = Vec::new();
         for p in PROVIDERS {
@@ -341,7 +381,7 @@ impl Agent {
         rest.insert("decisions".into(), json!(decisions[keep..]));
         let path = config::market_path(&self.root);
         std::fs::write(&path, serde_json::to_string_pretty(&self.file)? + "\n")?;
-        Ok(())
+        Ok(spreads.iter().map(|s| s.bps).collect())
     }
 }
 
