@@ -54,49 +54,106 @@ fn schema() -> Value {
     })
 }
 
+/// Which API the reasoning step talks to.
+enum Backend {
+    /// Claude Messages API (ANTHROPIC_API_KEY).
+    Anthropic { key: String },
+    /// Any OpenAI-compatible `/chat/completions` server (LLM_BASE_URL, optional LLM_API_KEY),
+    /// e.g. a self-hosted model.
+    OpenAi {
+        base: String,
+        key: Option<String>,
+        json_mode: bool,
+    },
+}
+
 pub struct Llm {
     http: reqwest::Client,
-    key: String,
+    backend: Backend,
     pub model: String,
 }
 
+fn system_prompt() -> String {
+    SYSTEM
+        .replace(
+            "{MAX_EXPOSURE_PCT}",
+            &format!("{}", (MAX_EXPOSURE * 100.0) as u32),
+        )
+        .replace("{MAX_STEP}", &format!("{MAX_STEP}"))
+}
+
+fn user_prompt(view: &MarketView) -> Result<String> {
+    Ok(format!(
+        "Market state (HBAR):\n{}",
+        serde_json::to_string_pretty(view)?
+    ))
+}
+
 impl Llm {
-    /// None when no API key is configured: the agent then runs on rules alone.
+    /// LLM_BASE_URL selects an OpenAI-compatible server, else ANTHROPIC_API_KEY selects Claude.
+    /// None when neither is set: the agent then runs on rules alone.
     pub fn from_env() -> Option<Self> {
-        let key = crate::config::env("ANTHROPIC_API_KEY")?;
-        let model =
-            crate::config::env("UNDERWRITER_MODEL").unwrap_or_else(|| DEFAULT_MODEL.to_string());
+        use crate::config::env;
+        let (backend, default_model) = if let Some(base) = env("LLM_BASE_URL") {
+            let json_mode = env("LLM_JSON_MODE").is_some_and(|v| v != "0");
+            (
+                Backend::OpenAi {
+                    base: base.trim_end_matches('/').to_string(),
+                    key: env("LLM_API_KEY"),
+                    json_mode,
+                },
+                None,
+            )
+        } else {
+            (
+                Backend::Anthropic {
+                    key: env("ANTHROPIC_API_KEY")?,
+                },
+                Some(DEFAULT_MODEL),
+            )
+        };
+        let model = env("UNDERWRITER_MODEL").or(default_model.map(String::from))?;
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(60))
             .build()
             .ok()?;
-        Some(Self { http, key, model })
+        Some(Self {
+            http,
+            backend,
+            model,
+        })
     }
 
     pub async fn propose(&self, view: &MarketView) -> Result<Vec<Proposal>> {
-        let system = SYSTEM
-            .replace(
-                "{MAX_EXPOSURE_PCT}",
-                &format!("{}", (MAX_EXPOSURE * 100.0) as u32),
-            )
-            .replace("{MAX_STEP}", &format!("{MAX_STEP}"));
+        let text = match &self.backend {
+            Backend::Anthropic { key } => self.anthropic(key, view).await?,
+            Backend::OpenAi {
+                base,
+                key,
+                json_mode,
+            } => self.openai(base, key.as_deref(), *json_mode, view).await?,
+        };
+        if text.trim().is_empty() {
+            return Err(anyhow!("model returned no text"));
+        }
+        parse_llm(&text)
+    }
+
+    async fn anthropic(&self, key: &str, view: &MarketView) -> Result<String> {
         let body = json!({
             "model": self.model,
             "max_tokens": 4000,
-            "system": system,
+            "system": system_prompt(),
             "output_config": {
                 "effort": "low",
                 "format": {"type": "json_schema", "schema": schema()}
             },
-            "messages": [{
-                "role": "user",
-                "content": format!("Market state (HBAR):\n{}", serde_json::to_string_pretty(view)?)
-            }]
+            "messages": [{"role": "user", "content": user_prompt(view)?}]
         });
         let res = self
             .http
             .post(API_URL)
-            .header("x-api-key", &self.key)
+            .header("x-api-key", key)
             .header("anthropic-version", "2023-06-01")
             .json(&body)
             .send()
@@ -115,16 +172,68 @@ impl Llm {
             Some("max_tokens") => bail!("model output truncated"),
             _ => {}
         }
-        let text = v["content"]
+        Ok(v["content"]
             .as_array()
             .into_iter()
             .flatten()
             .filter(|b| b["type"] == "text")
             .filter_map(|b| b["text"].as_str())
-            .collect::<String>();
-        if text.is_empty() {
-            return Err(anyhow!("model returned no text"));
+            .collect())
+    }
+
+    async fn openai(
+        &self,
+        base: &str,
+        key: Option<&str>,
+        json_mode: bool,
+        view: &MarketView,
+    ) -> Result<String> {
+        // Not every server supports JSON schemas, so the schema also goes in the prompt and the
+        // parser pulls the object out of whatever text comes back.
+        let system = format!(
+            "{}\n\nReply with only a JSON object matching this schema, no other text:\n{}",
+            system_prompt(),
+            schema()
+        );
+        let mut body = json!({
+            "model": self.model,
+            "max_tokens": 2000,
+            "temperature": 0.2,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_prompt(view)?}
+            ]
+        });
+        if json_mode {
+            body["response_format"] = json!({"type": "json_object"});
         }
-        parse_llm(&text)
+        let mut req = self
+            .http
+            .post(format!("{base}/chat/completions"))
+            .json(&body);
+        if let Some(k) = key {
+            req = req.bearer_auth(k);
+        }
+        let res = req
+            .send()
+            .await
+            .with_context(|| format!("{base} unreachable"))?;
+        let status = res.status();
+        let raw = res.text().await?;
+        if !status.is_success() {
+            bail!(
+                "{} {status}: {}",
+                self.model,
+                raw.chars().take(200).collect::<String>()
+            );
+        }
+        let v: Value = serde_json::from_str(&raw).context("model server returned non-JSON")?;
+        if v["choices"][0]["finish_reason"] == "length" {
+            bail!("model output truncated");
+        }
+        Ok(v["choices"][0]["message"]["content"]
+            .as_str()
+            .unwrap_or_default()
+            .to_string())
     }
 }
