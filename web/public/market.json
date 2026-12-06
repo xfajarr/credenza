@@ -1,111 +1,31 @@
 {
-  "market": "0x02655ebc1af13ad8238a0eb9448ecf74820e4505",
-  "topicId": "0.0.11762586",
-  "actors": {
-    "agent-bad": "0x69d7eb8a3725fdf4043392115b20ee8c501f80b3",
-    "agent-good": "0x6b29a69b169ebd5c8e68a7081d240f1a7f550fef",
-    "bot": "0xbc77fba009e89cb0cc453461b66cd0d04e905f8d",
-    "hirer": "0xaeb219644d9f69eb355f27637ddb50db3248a63a"
-  },
-  "deployedAt": 1796561922,
-  "decisions": [
-    {
-      "decision": {
-        "action": "hold",
-        "amount": 0.0,
-        "by": "rule",
-        "confidence": 1.0,
-        "inputs": "bps=200 fl=20.0 mine=10.04 exp=17% last=[pass] capital=59.6",
-        "model": "rules",
-        "provider": "agent-bad",
-        "reason": "no rule triggered",
-        "t": "decision",
-        "ts": 1796562026
-      },
-      "sequence": "1"
-    },
-    {
-      "decision": {
-        "action": "hold",
-        "amount": 0.0,
-        "by": "rule",
-        "confidence": 1.0,
-        "inputs": "bps=250 fl=10.0 mine=10.00 exp=17% last=[] capital=59.6",
-        "model": "rules",
-        "provider": "agent-good",
-        "reason": "no rule triggered",
-        "t": "decision",
-        "ts": 1796562028
-      },
-      "sequence": "2"
-    },
-    {
-      "decision": {
-        "action": "withdraw",
-        "amount": 10.04,
-        "by": "rule",
-        "confidence": 1.0,
-        "inputs": "bps=610 fl=18.0 mine=10.04 exp=17% last=[pass,fail(canary)] capital=59.6",
-        "model": "rules",
-        "provider": "agent-bad",
-        "reason": "failed prompt-injection canary",
-        "t": "decision",
-        "ts": 1796562098
-      },
-      "sequence": "3"
-    },
-    {
-      "decision": {
-        "action": "hold",
-        "amount": 0.0,
-        "by": "rule",
-        "confidence": 1.0,
-        "inputs": "bps=250 fl=10.0 mine=10.00 exp=17% last=[] capital=59.6",
-        "model": "rules",
-        "provider": "agent-good",
-        "reason": "no rule triggered",
-        "t": "decision",
-        "ts": 1796562099
-      },
-      "sequence": "4"
-    }
-  ],
-  "jobs": [
-    {
-      "amount": 2.0,
-      "deadline": 1796562881,
-      "hirer": "hirer",
-      "id": 0,
-      "provider": "agent-bad",
-      "status": "passed",
-      "testHash": "0xaab9fc3942bf5b6e4b780a19183bdb4a4bfcdffa12426076206c065b98f63926"
-    },
-    {
-      "amount": 2.0,
-      "deadline": 1796562939,
-      "hirer": "hirer",
-      "id": 1,
-      "provider": "agent-bad",
-      "status": "failed",
-      "testHash": "0x6aa325abb668d78b3dd7a88ead8ea694597989f1a65303fcea9ada98c56b5666"
-    }
-  ],
   "network": "hedera-testnet",
+  "updatedAt": "2026-12-06T13:15:01.207Z",
+  "actors": {
+    "hirer": "0xaEB219644d9f69Eb355f27637ddB50dB3248A63A",
+    "agent-good": "0x6B29a69B169eBd5C8E68a7081d240F1A7f550fef",
+    "agent-bad": "0x69D7eb8a3725FDf4043392115B20ee8C501F80b3",
+    "bot": "0xBC77FbA009E89cb0CC453461B66cD0D04E905f8D"
+  },
+  "market": "0x7436dbb23ad2f3876695567094bd1832d804443b",
+  "topicId": "0.0.11762586",
+  "deployedAt": 1796562875,
   "spreads": [
     {
-      "bps": 1110,
-      "firstLoss": 18.0,
       "provider": "agent-bad",
-      "recentFails": 1,
-      "underwriterStake": 0.0
+      "bps": 200,
+      "firstLoss": 20,
+      "underwriterStake": 10,
+      "recentFails": 0
     },
     {
-      "bps": 250,
-      "firstLoss": 10.0,
       "provider": "agent-good",
-      "recentFails": 0,
-      "underwriterStake": 10.0
+      "bps": 250,
+      "firstLoss": 10,
+      "underwriterStake": 10,
+      "recentFails": 0
     }
   ],
-  "updatedAt": "2026-12-06T13:01:45.000Z"
+  "jobs": [],
+  "decisions": []
 }
