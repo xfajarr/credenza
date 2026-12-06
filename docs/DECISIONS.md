@@ -11,3 +11,4 @@
 - 2026-12-06: Underwriter is one rule-based bot logging every decision to HCS (no competing bots, no Jev).
 - 2026-12-06: Payments are native HBAR (tinybars in the contract); x402 not used.
 - 2026-12-06: Layout follows the team scaffold; agents run on Node (tsx) and also under bun; dashboard ported from Vite to Next.js.
+- 2026-12-06 18:30: Merged PR #1 (amrrobb) as the source of truth. Superseded and removed from tree (still in git history, commits 60a658e..3366647): 3-contract system ProtectionPool/JobEscrow/Settlement (deployed 0xe3aC.../0x7D23.../0x4222..., now unused), agents/src/testsuite.ts, generated data/ dataset, and the mock-only web screens. Use CredenzaMarket + agents/src from PR #1.
