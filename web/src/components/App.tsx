@@ -5,14 +5,14 @@ import type { BotDecision, Job, Spread } from "@credenza/shared";
 import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
 import { MODE, useLiveMarket, type LiveState } from "../data/source";
-import EnsPanel from "./EnsPanel";
+import AgentsPanel from "./AgentsPanel";
 import { ENS_APP, ensName } from "../data/ens";
 import FactoryView, { C } from "./Scene";
 import * as I from "./icons";
 import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };
-type Tab = "agents" | "jobs" | "hcs" | "ens";
+type Tab = "agents" | "activity";
 
 export default function App() {
   const live = useLiveMarket(MODE === "hedera");
@@ -32,9 +32,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab | null>("agents");
   const tabs: { id: Tab; label: string; icon: React.ReactNode }[] = [
     { id: "agents", label: "Agents", icon: <I.Agent /> },
-    { id: "jobs", label: `Jobs${jobs?.length ? ` · ${jobs.length}` : ""}`, icon: <I.Job /> },
-    { id: "hcs", label: "Bot log", icon: <I.HcsLog /> },
-    { id: "ens", label: "ENS", icon: <I.Ens /> },
+    { id: "activity", label: `Activity${jobs?.length ? ` · ${jobs.length}` : ""}`, icon: <I.HcsLog /> },
   ];
 
   return (
@@ -91,17 +89,9 @@ export default function App() {
       {tab && (
         <aside className="panel" key={tab}>
           <button className="close" onClick={() => setTab(null)} aria-label="Close panel"><I.Close /></button>
-          {tab === "agents" && (
-            <section>
-              <h2><I.Spread /> Agents · price of cover</h2>
-              <SpreadTable spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />
-              <p className="muted small">
-                spread = 3% − first-loss discount (0.05% per HBAR, max 2%) + 4% per failure in the last 3 jobs + 5% if
-                no underwriter backs the agent. The hirer hires the cheapest.
-              </p>
-            </section>
-          )}
-          {tab === "jobs" && (
+          {tab === "agents" && <AgentsPanel spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />}
+          {tab === "activity" && (
+            <>
             <section>
               <h2><I.Job /> Jobs</h2>
               {loading ? <p className="muted">Loading…</p> : !jobs?.length && <p className="muted">No jobs yet.</p>}
@@ -109,8 +99,7 @@ export default function App() {
                 {jobs?.map((j) => <JobRow key={j.id} job={j} live={isLive} />)}
               </ul>
             </section>
-          )}
-          {tab === "hcs" && (
+          
             <section>
               <h2><I.HcsLog /> Underwriter bot · Hedera HCS</h2>
               {loading ? <p className="muted">Loading…</p> : !decisions?.length && <p className="muted">No decisions yet.</p>}
@@ -128,8 +117,9 @@ export default function App() {
                 ))}
               </ul>
             </section>
+          
+            </>
           )}
-          {tab === "ens" && <EnsPanel />}
         </aside>
       )}
 

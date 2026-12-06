@@ -163,3 +163,19 @@ button { color: #fff; }
 .topbar { z-index: 30; }
 /* invisible bridge over the gap so moving into the popover keeps it open */
 .livepop::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }
+/* merged agents panel */
+.lead { font-size: 13px; color: #3b4266; margin: 0 0 12px; line-height: 1.5; }
+.acard { border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; background: #fbfcff; }
+.acard.risky { border-left-color: var(--coral); }
+.acard-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.aname { font: 700 15px var(--font-display), monospace; }
+.aprice { font: 700 26px var(--font-display), monospace; text-align: right; }
+.acard.safe .aprice { color: var(--cyan); } .acard.risky .aprice { color: var(--coral); }
+.astats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; font-size: 13px; }
+.astats span, .aens > span:first-child, .others span { display: block; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.aens { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 13px; }
+.aens > span:first-child { display: inline; }
+.aens em { font-style: normal; font-size: 11px; } .aens em.ok { color: #1b9a6a; } .aens em.lag { color: #b7791f; }
+.others { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 8px; font-size: 12px; }
+.others a { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; flex: 1; }
+.panel section + section { margin-top: 18px; }
