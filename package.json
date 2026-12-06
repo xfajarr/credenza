@@ -1,0 +1,9 @@
+{
+  "name": "credenza",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build"
+  },
+  "packageManager": "pnpm@10.33.1"
+}

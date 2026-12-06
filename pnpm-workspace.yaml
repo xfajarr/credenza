@@ -1,0 +1,4 @@
+packages:
+  - "apps/*"
+  - "shared"
+  # add "backend" once backend/package.json exists

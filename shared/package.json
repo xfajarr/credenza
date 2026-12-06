@@ -1,0 +1,8 @@
+{
+  "name": "@credenza/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "market.ts",
+  "types": "market.ts"
+}
