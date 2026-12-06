@@ -95,7 +95,9 @@ export default function App() {
           <button className="story-btn" onClick={playStory} disabled={story !== null}>
             {story === null ? "▶ Play story" : `${Math.min(story, STEP_LABELS.length)}/${STEP_LABELS.length}`}
           </button>
-          {MODE === "hedera" ? (
+          {MODE === "hedera" && story !== null ? (
+            <span className="badge replay">REPLAY · DEMO DATA</span>
+          ) : MODE === "hedera" ? (
             <LiveBar live={live} />
           ) : (
             <>

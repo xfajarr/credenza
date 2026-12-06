@@ -389,10 +389,20 @@ function FitCamera() {
   return null;
 }
 
+/** Flips the loading veil off once the scene has drawn its first frame. */
+function FirstFrame({ onReady }: { onReady: () => void }) {
+  const done = useRef(false);
+  useFrame(() => { if (!done.current) { done.current = true; onReady(); } });
+  return null;
+}
+
 export default function FactoryView({ shift = 0, onSelect, selected, ...props }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number; shift?: number; onSelect?: (id: string) => void; selected?: string | null }) {
+  const [ready, setReady] = useState(false);
   return (
     <div className="scene" style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/backdrop.jpg)` }}>
+      {!ready && <div className="scene-loading" role="status"><span className="spin" /> Loading the exchange from Hedera testnet…</div>}
       <Canvas shadows gl={{ alpha: true }} camera={{ position: [0, 5, 17], fov: 42 }} onCreated={({ camera }) => camera.lookAt(0, 3, 0)}>
+        <FirstFrame onReady={() => setReady(true)} />
         <fog attach="fog" args={[C.bg, 26, 60]} />
         <FitCamera />
         <Mover to={[shift, 0, 0]} speed={2.5}>
