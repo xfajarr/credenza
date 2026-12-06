@@ -131,3 +131,7 @@ button, table, .tag, .crate, .price { font-family: var(--font-mono), monospace; 
 .panel > section, .panel > div { animation: fadeUp .45s .08s both ease-out; }
 @keyframes panelIn { from { transform: translateX(40px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fadeUp { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.crate.parcel-passed { color: var(--cyan); border: 1px solid #62dbff55; }
+.crate.parcel-failed { color: var(--coral); border: 1px solid #ff807855; }
+.crate.parcel-submitted { color: var(--violet); }
+.sign { white-space: nowrap; font: 600 10px var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; color: #ffcf5a; background: #0b1030e6; border: 1px solid #ffcf5a66; padding: 3px 8px; border-radius: 3px; pointer-events: none; }

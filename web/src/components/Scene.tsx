@@ -41,7 +41,7 @@ function Robot({ x, color, label, sub, children }: { x: number; color: string; e
         <meshBasicMaterial color={color} />
       </mesh>
       <group position={[0, 0.2, 0]} scale={1.4}>{children}</group>
-      <Html position={[0, -0.35, 1.2]} center distanceFactor={11} zIndexRange={[5, 0]}>
+      <Html position={[0, 3.55, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
         <div className="tag" style={{ borderColor: color }}>
           {label}
           {sub && <span>{sub}</span>}
@@ -155,7 +155,7 @@ function useBeats(spreads: Spread[], job?: Job) {
   return beats;
 }
 
-function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payouts: number }) {
+function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number }) {
   const beats = useBeats(spreads, job);
   const s = (p: string) => spreads.find((x) => x.provider === p);
   const cheapest = [...spreads].sort((a, b) => a.bps - b.bps)[0]?.provider;
@@ -166,7 +166,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
       <Html><span /></Html>
       <ambientLight intensity={0.5} />
       <directionalLight position={[5, 10, 6]} intensity={1.4} castShadow />
-      <Depot />
+      <Depot jobs={jobs} />
       {/* conveyor */}
       <mesh position={[0, 0.06, 1.6]}>
         <boxGeometry args={[15, 0.1, 0.5]} />
@@ -247,7 +247,7 @@ function Scene({ spreads, job, payouts }: { spreads: Spread[]; job?: Job; payout
   );
 }
 
-export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]; job?: Job; payouts: number; shift?: number }) {
+export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number; shift?: number }) {
   return (
     <div className="scene">
       <Canvas shadows camera={{ position: [0, 6, 17], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 2.2, 0)}>

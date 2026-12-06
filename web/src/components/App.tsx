@@ -39,7 +39,7 @@ export default function App() {
 
   return (
     <main className="hud">
-      <FactoryView spreads={spreads ?? []} job={latest} payouts={payouts} shift={tab ? -3.4 : 0} />
+      <FactoryView spreads={spreads ?? []} job={latest} jobs={jobs ?? []} payouts={payouts} shift={tab ? -3.4 : 0} />
 
       <header className="topbar">
         <div className="brand">

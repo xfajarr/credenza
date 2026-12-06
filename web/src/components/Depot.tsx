@@ -4,7 +4,8 @@
 // Static props are cheap primitives; a few things move (rollers, parcels on the belt, swinging lamps).
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox } from "@react-three/drei";
+import { Html, RoundedBox } from "@react-three/drei";
+import type { Job } from "@credenza/shared";
 import * as THREE from "three";
 
 const P = { floor: "#121838", lane: "#2a3358", wall: "#0f1430", frame: "#3a4478", ice: "#F0F4FF", cyan: "#62DBFF", violet: "#A995FF", coral: "#FF8078", hazard: "#ffcf5a", dark: "#1b2148", steel: "#8a93b8" };
@@ -113,7 +114,10 @@ function Pallet({ x, z, stack = 3, rot = 0 }: { x: number; z: number; stack?: nu
 }
 
 /** Roller conveyor along the front, with parcels drifting along to keep the hall alive. */
-function Conveyor({ from, to, z }: { from: number; to: number; z: number }) {
+const STATUS_COLOR: Record<string, string> = { open: P.ice, submitted: P.violet, passed: P.cyan, failed: P.coral };
+
+/** Conveyor = the job queue. Each parcel is a real job (invoice -> JSON), colored and tagged by status. */
+function Conveyor({ from, to, z, jobs }: { from: number; to: number; z: number; jobs: Job[] }) {
   const len = to - from;
   const rollers = Math.floor(len / 0.32);
   const belt = useRef<THREE.Group>(null);
@@ -135,15 +139,25 @@ function Conveyor({ from, to, z }: { from: number; to: number; z: number }) {
         <mesh key={i} position={[from + i * 2 + 0.5, 0.17, 0]}><boxGeometry args={[0.1, 0.34, 0.8]} />{mat(P.frame)}</mesh>
       ))}
       <group ref={belt}>
-        {[0, 1, 2].map((i) => (
-          <Parcel key={i} position={[from + (i * len) / 3, 0.62, 0]} color={PARCEL[i + 1]} size={0.42} rot={i * 0.3} />
+        {(jobs.length ? jobs.slice(0, 6) : [undefined, undefined, undefined]).map((j, i, arr) => (
+          <group key={j?.id ?? `q${i}`} position={[from + (i * len) / arr.length, 0.62, 0]}>
+            <Parcel position={[0, 0, 0]} color={j ? STATUS_COLOR[j.status] ?? P.ice : PARCEL[i + 1]} size={0.46} rot={i * 0.3} />
+            <Html position={[0, 0.5, 0]} center distanceFactor={11} zIndexRange={[5, 0]}>
+              <div className={`crate parcel-${j?.status ?? "queued"}`}>
+                {j ? `job #${j.id} · ${j.amount} HBAR · ${j.status}` : "invoice → JSON"}
+              </div>
+            </Html>
+          </group>
         ))}
       </group>
+      <Html position={[0, -0.15, 0.9]} center distanceFactor={11} zIndexRange={[5, 0]}>
+        <div className="sign">JOB QUEUE ▸ each parcel = one invoice → JSON job</div>
+      </Html>
     </group>
   );
 }
 
-export default function Depot() {
+export default function Depot({ jobs = [] }: { jobs?: Job[] }) {
   return (
     <group>
       {/* floor + painted lanes */}
@@ -176,7 +190,7 @@ export default function Depot() {
       <Cone x={-5.2} z={3.6} /><Cone x={8.6} z={3.2} /><Cone x={1.8} z={-4.8} />
       <Parcel position={[-8.1, 0.2, 4.1]} color={PARCEL[0]} size={0.5} rot={0.4} />
       <Parcel position={[9.4, 0.2, 2.3]} color={PARCEL[2]} size={0.45} rot={-0.3} />
-      <Conveyor from={-11} to={11} z={4.6} />
+      <Conveyor from={-11} to={11} z={4.6} jobs={jobs} />
       {/* lamps */}
       <Lamp x={-5} z={0} light /><Lamp x={0} z={-1} /><Lamp x={5} z={0} light /><Lamp x={-10} z={-3} /><Lamp x={10} z={-2} />
     </group>
