@@ -181,7 +181,7 @@ function LiveBar({ live }: { live: LiveState }) {
   return (
     <div className={`livebar ${open ? "open" : ""}`} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button className={`badge ${live.stale ? "stale" : "live"}`} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
-        <i className="pulse" /> <HederaLogo /> {live.stale ? "STALE" : "LIVE · HEDERA"}
+        <span className="hpulse"><HederaLogo /></span> {live.stale ? "STALE" : "LIVE · HEDERA"}
       </button>
       <div className="livepop" role="dialog">
         {live.config && (

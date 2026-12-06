@@ -154,3 +154,9 @@ button { color: #fff; }
 .livepop span { display: inline-block; width: 78px; color: var(--dim); text-transform: uppercase; font-size: 10px; letter-spacing: .1em; }
 .hud .scene { background-color: #e9eefa; background-size: cover; background-position: center bottom; }
 .hbar { display: block; }
+/* the Hedera mark itself is the live pulse */
+.hpulse { position: relative; display: inline-flex; border-radius: 50%; }
+.hpulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 #1489b8aa; animation: hpulse 1.8s infinite; }
+.badge.stale .hpulse::after { box-shadow: 0 0 0 0 #e2503faa; animation-name: hpulseBad; }
+@keyframes hpulse { 70% { box-shadow: 0 0 0 7px #1489b800; } 100% { box-shadow: 0 0 0 0 #1489b800; } }
+@keyframes hpulseBad { 70% { box-shadow: 0 0 0 7px #e2503f00; } 100% { box-shadow: 0 0 0 0 #e2503f00; } }
