@@ -6,6 +6,9 @@ import type { Decision } from "../data/hedera";
 
 type D = Partial<Pick<Decision, "by" | "model" | "confidence" | "amount" | "inputs">> & { action: string };
 
+// display names for model ids served by the underwriter
+const MODEL_NAME: Record<string, string> = { "berryken-main": "qwen 3.8" };
+
 const LABEL = { llm: "LLM", guardrail: "guardrail", rule: "rule" } as const;
 const TITLE = {
   llm: "The model made this call",
@@ -21,7 +24,7 @@ export default function DecisionMeta({ d }: { d: D }) {
       {d.by && (
         <span className={`by ${d.by}`} title={TITLE[d.by]}>
           {LABEL[d.by] ?? d.by}
-          {d.model && d.model !== "rules" && <em>{d.model}</em>}
+          {d.model && d.model !== "rules" && <em>{MODEL_NAME[d.model] ?? d.model}</em>}
         </span>
       )}
       {d.confidence !== undefined && <span className="conf" title="model confidence">{Math.round(d.confidence * 100)}%</span>}
