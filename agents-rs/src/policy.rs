@@ -726,3 +726,89 @@ mod dumb_model {
         }
     }
 }
+
+/// Per-provider underwriting economics the rule engine never looks at. Mirrors the contract:
+/// premium = job × spread, paid to underwriters pro rata; a failed job is compensated from
+/// first-loss first, then from underwriters pro rata. Computed at my current stake, or at a
+/// 1 HBAR probe stake when I hold none, so the model can compare providers.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct Economics {
+    pub job_size: f64,
+    /// Long-run failure rate, Laplace-smoothed: (fails + 1) / (jobs + 2). 0.9 after a canary fail.
+    pub est_fail_prob: f64,
+    /// How many more failed jobs the provider's first-loss absorbs before my stake is hit.
+    pub failures_first_loss_absorbs: u64,
+    pub stake_basis: f64,
+    pub premium_per_pass: f64,
+    pub loss_per_fail: f64,
+    /// (1 - p) × premium − p × loss, per job, at `stake_basis`.
+    pub ev_per_job: f64,
+}
+
+pub fn economics(p: &ProviderView, job: f64) -> Economics {
+    let jobs = p.history.len() as f64;
+    let fails = p.history.iter().filter(|h| h.starts_with("fail")).count() as f64;
+    let est_fail_prob = if p.failed_canary { 0.9 } else { (fails + 1.0) / (jobs + 2.0) };
+    let stake = if p.my_backing > 0.0 { p.my_backing } else { 1.0 };
+    let total = (p.total_backing - p.my_backing).max(0.0) + stake;
+    let share = stake / total;
+    let premium_per_pass = job * p.spread_bps as f64 / 10_000.0 * share;
+    let uncovered = (job - p.first_loss).max(0.0).min(total);
+    let loss_per_fail = uncovered * share;
+    let r = |x: f64| (x * 10_000.0).round() / 10_000.0;
+    Economics {
+        job_size: job,
+        est_fail_prob: r(est_fail_prob),
+        failures_first_loss_absorbs: (p.first_loss / job).floor() as u64,
+        stake_basis: r(stake),
+        premium_per_pass: r(premium_per_pass),
+        loss_per_fail: r(loss_per_fail),
+        ev_per_job: r((1.0 - est_fail_prob) * premium_per_pass - est_fail_prob * loss_per_fail),
+    }
+}
+
+#[cfg(test)]
+mod econ_tests {
+    use super::*;
+
+    fn p(history: &[&str], fl: f64, mine: f64, bps: u64) -> ProviderView {
+        let history: Vec<String> = history.iter().map(|s| s.to_string()).collect();
+        ProviderView {
+            provider: "x".into(),
+            spread_bps: bps,
+            first_loss: fl,
+            total_backing: mine,
+            my_backing: mine,
+            recent_fails: 0,
+            open_jobs: 0,
+            failed_canary: history.iter().any(|h| h == "fail(canary)"),
+            fails_in_last3: 0,
+            passes_in_row: 0,
+            history,
+        }
+    }
+
+    #[test]
+    fn thick_first_loss_shields_my_stake() {
+        let e = economics(&p(&["pass"; 3], 10.0, 10.0, 250), 2.0);
+        assert_eq!(e.failures_first_loss_absorbs, 5);
+        assert_eq!(e.loss_per_fail, 0.0);
+        assert!(e.ev_per_job > 0.0);
+        assert!((e.premium_per_pass - 0.05).abs() < 1e-9);
+    }
+
+    #[test]
+    fn drained_first_loss_puts_the_job_on_me() {
+        let e = economics(&p(&["pass"; 5], 0.0, 10.0, 450), 2.0);
+        assert_eq!(e.failures_first_loss_absorbs, 0);
+        assert_eq!(e.loss_per_fail, 2.0);
+        assert!(e.ev_per_job < 0.0, "{e:?}");
+    }
+
+    #[test]
+    fn canary_failer_is_priced_as_near_certain_loss() {
+        let e = economics(&p(&["pass", "fail(canary)"], 0.5, 10.0, 700), 2.0);
+        assert_eq!(e.est_fail_prob, 0.9);
+        assert!(e.ev_per_job < -1.0);
+    }
+}
