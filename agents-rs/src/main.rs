@@ -39,6 +39,8 @@ enum Cmd {
         #[arg(long)]
         interval: Option<u64>,
     },
+    /// Dry run: show what the model would do on the live market. No transactions, no HCS.
+    Ask,
     /// One tick and exit.
     Once {
         /// Run one job through the market before deciding.
@@ -62,6 +64,7 @@ async fn main() -> Result<()> {
 
     match cli.cmd {
         Cmd::Once { traffic } => agent.tick(traffic).await,
+        Cmd::Ask => agent.ask().await,
         Cmd::Live {
             no_traffic,
             interval,

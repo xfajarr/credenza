@@ -140,6 +140,56 @@ impl Agent {
         }
     }
 
+    /// Dry run: what the model proposes on the live market, next to the rules and the
+    /// guarded result. Sends no transaction and writes nothing to HCS.
+    pub async fn ask(&self) -> Result<()> {
+        let view = self.observe().await?;
+        println!(
+            "market view sent to the model:\n{}",
+            serde_json::to_string_pretty(&view)?
+        );
+        let started = std::time::Instant::now();
+        let (llm, model) = self.reason(&view).await;
+        println!(
+            "\nmodel {model} answered in {:.1}s",
+            started.elapsed().as_secs_f64()
+        );
+        match &llm {
+            Some(ps) => {
+                for p in ps {
+                    println!(
+                        "  proposed {} {} amount {:.2} conf {:.2}: {}",
+                        p.action.as_str(),
+                        p.provider,
+                        p.amount,
+                        p.confidence,
+                        p.reason
+                    );
+                }
+            }
+            None => println!("  no usable model answer (rules decide)"),
+        }
+        for r in crate::policy::rule_decide(&view) {
+            println!(
+                "  rules    {} {}: {}",
+                r.action.as_str(),
+                r.provider,
+                r.reason
+            );
+        }
+        for d in finalize(&view, llm.as_deref()) {
+            println!(
+                "  FINAL    {} {} {:.2} [{}]: {}",
+                d.action.as_str(),
+                d.provider,
+                d.amount,
+                by(d.source),
+                d.reason
+            );
+        }
+        Ok(())
+    }
+
     async fn act(&self, d: &Decision) -> Result<Option<String>> {
         let tx = match d.action {
             Action::Withdraw => self.bot.request_withdraw(&d.provider).await?,
