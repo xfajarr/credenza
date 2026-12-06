@@ -251,9 +251,8 @@ function Scene({ spreads, job, jobs = [], payouts }: { spreads: Spread[]; job?: 
 
 export default function FactoryView({ shift = 0, ...props }: { spreads: Spread[]; job?: Job; jobs?: Job[]; payouts: number; shift?: number }) {
   return (
-    <div className="scene">
-      <Canvas shadows camera={{ position: [0, 6, 17], fov: 40 }} onCreated={({ camera }) => camera.lookAt(0, 2.2, 0)}>
-        <color attach="background" args={[C.bg]} />
+    <div className="scene" style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/backdrop.jpg)` }}>
+      <Canvas shadows gl={{ alpha: true }} camera={{ position: [0, 5, 17], fov: 42 }} onCreated={({ camera }) => camera.lookAt(0, 3, 0)}>
         <fog attach="fog" args={[C.bg, 26, 60]} />
         <Mover to={[shift, 0, 0]} speed={2.5}>
           <Scene {...props} />

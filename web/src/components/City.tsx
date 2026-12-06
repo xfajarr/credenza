@@ -133,7 +133,7 @@ export default function City({ jobs = [] }: { jobs?: Job[] }) {
     const cols = [L.bA, L.bB, L.bC, L.bD];
     let i = 0;
     for (let x = -22; x <= 22; x += 3.4) {
-      const h = 2.5 + ((i * 37) % 5) + (Math.abs(x) > 12 ? 2 : 0);
+      const h = 1.6 + ((i * 37) % 4) * 0.8 + (Math.abs(x) > 12 ? 1.5 : 0);
       out.push({ x, z: -16 - (i % 2) * 1.6, w: 3, d: 2.4, h, color: cols[i % 4] });
       i++;
     }
