@@ -1,4 +1,4 @@
-# backend
+# agents
 
 ```
 src/market/mock.ts      in-memory market with the contract's math (tests and MARKET=mock)

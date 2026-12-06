@@ -1,7 +1,7 @@
 /**
  * The demo, end to end. MARKET=mock (default) runs it in memory; MARKET=hedera deploys a
  * fresh CredenzaMarket on Hedera testnet, seeds the starting stakes, runs the story
- * on-chain, logs bot decisions to HCS and writes apps/web/public/market.json for the
+ * on-chain, logs bot decisions to HCS and writes web/public/market.json for the
  * dashboard. Before deploying, stakes left in the previous demo market are reclaimed.
  */
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -17,7 +17,7 @@ import { HcsDecisionLogger } from "./hcs";
 import { runStory, seedStartingState, PROVIDERS, type StoryClients, type StoryRound } from "./story";
 import type { DecisionLogger } from "./bot";
 
-const OUT = resolve(ROOT, "apps/web/public/market.json");
+const OUT = resolve(ROOT, "web/public/market.json");
 
 function printTrace(trace: StoryRound[]) {
   for (const r of trace) {

@@ -1,4 +1,4 @@
 packages:
-  - "apps/*"
+  - "web"
   - "shared"
-  - "backend"
+  - "agents"

@@ -7,7 +7,7 @@ forge test                      # 29 tests: compensation, shortfall, caps, expir
 PRIVATE_KEY=0x... forge script script/Deploy.s.sol --rpc-url hedera --broadcast   # HEDERA_TESTNET_RPC must be set
 ```
 
-The backend demo deploys a fresh market per run from `out/` (run `forge build` first, then run `node backend/scripts/gen-abi.mjs` to regenerate `backend/src/market/abi.ts`).
+The backend demo deploys a fresh market per run from `out/` (run `forge build` first, then run `node agents/scripts/gen-abi.mjs` to regenerate `agents/src/market/abi.ts`).
 
 Hedera notes:
 - Chain 296, RPC https://testnet.hashio.io/api.
