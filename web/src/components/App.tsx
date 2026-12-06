@@ -1,5 +1,6 @@
 "use client";
 import DecisionMeta from "./DecisionMeta";
+import TxToasts from "./TxToasts";
 import { hcsLink, type Decision as HDecision } from "../data/hedera";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -15,7 +16,7 @@ import FactoryView, { C } from "./Scene";
 import * as I from "./icons";
 import "./App.css";
 
-type Decision = BotDecision & Partial<Pick<HDecision, "sequence" | "consensusAt" | "by" | "model" | "confidence" | "amount" | "inputs">>;
+type Decision = BotDecision & Partial<Pick<HDecision, "sequence" | "consensusAt" | "rule" | "by" | "model" | "confidence" | "amount" | "inputs">>;
 type Tab = "agents" | "activity";
 const STORY_CAPTIONS = [
   "Recruiter picks the cheapest spread and throws the job. The agent catches it.",
@@ -108,8 +109,10 @@ export default function App() {
               )}
             </>
           )}
+          <span className="wallet-btn"><appkit-button size="sm" balance="hide" /></span>
         </div>
       </header>
+      <TxToasts />
 
       {story !== null && story > 0 && (
         <div className="caption" key={story}>
@@ -120,13 +123,13 @@ export default function App() {
       )}
 
       {selected && (
-        <AgentProfile id={selected} spreads={spreads} jobs={jobs} decisions={decisions} live={isLive} topicId={live.config?.topicId} onClose={() => setSelected(null)} />
+        <AgentProfile id={selected} spreads={spreads} jobs={jobs} decisions={decisions} live={isLive} topicId={live.config?.topicId} market={live.config?.market} actors={live.config?.actors} onClose={() => setSelected(null)} />
       )}
 
       {tab && (
         <aside className="panel" key={tab}>
           <button className="close" onClick={() => setTab(null)} aria-label="Close panel"><I.Close /></button>
-          {tab === "agents" && <AgentsPanel spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} />}
+          {tab === "agents" && <AgentsPanel spreads={spreads} delta={isLive ? live.delta : {}} loading={loading} market={isLive ? live.config?.market : undefined} actors={live.config?.actors} />}
           {tab === "activity" && (
             <>
             <section>

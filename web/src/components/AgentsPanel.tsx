@@ -5,6 +5,7 @@
 import type { Spread } from "@credenza/shared";
 import { ENS_APP, ensName, useEns } from "../data/ens";
 import { EnsMark, Lock } from "./icons";
+import BackAgent from "./BackAgent";
 import { Avatar, META } from "./AgentProfile";
 
 const RESOLVER = "0x67a68903f7969FeFe5088EA83464b8afbdD9085c";
@@ -14,7 +15,11 @@ export default function AgentsPanel({
   spreads,
   delta,
   loading,
+  market,
+  actors,
 }: {
+  market?: string;
+  actors?: Record<string, string>;
   spreads?: Spread[];
   delta: Record<string, { from: number; to: number }>;
   loading: boolean;
@@ -57,6 +62,7 @@ export default function AgentsPanel({
                 <a className="small" href={`${ENS_APP}/${ensName(s.provider)}`} target="_blank" rel="noreferrer">
                   {ensName(s.provider)} ↗
                 </a>
+                <BackAgent compact market={market} provider={actors?.[s.provider]} name={META[s.provider]?.title ?? s.provider} />
               </div>
               <div className="aprice">
                 {pct(s.bps)}

@@ -1,5 +1,6 @@
 "use client";
 import DecisionMeta from "./DecisionMeta";
+import BackAgent from "./BackAgent";
 import { hcsLink, type Decision as HDecision } from "../data/hedera";
 
 // Agent profile: banner + live 3D avatar, key facts, and that agent's own activity.
@@ -11,7 +12,7 @@ import { HASHSCAN } from "../data/hedera";
 import { Close } from "./icons";
 import { ago, stamp } from "../data/time";
 
-type Decision = BotDecision & Partial<Pick<HDecision, "sequence" | "consensusAt" | "by" | "model" | "confidence" | "amount" | "inputs">>;
+type Decision = BotDecision & Partial<Pick<HDecision, "sequence" | "consensusAt" | "rule" | "by" | "model" | "confidence" | "amount" | "inputs">>;
 const IDLE: Beat = { gag: "idle", n: 0 };
 const pct = (bps: number) => `${(bps / 100).toFixed(2)}%`;
 
@@ -38,9 +39,9 @@ export function Avatar({ id, close = false }: { id: string; close?: boolean }) {
 }
 
 export default function AgentProfile({
-  id, spreads, jobs, decisions, live, topicId, onClose,
+  id, spreads, jobs, decisions, live, topicId, market, actors, onClose,
 }: {
-  id: string; spreads?: Spread[]; jobs?: Job[]; decisions?: Decision[]; live: boolean; topicId?: string; onClose: () => void;
+  id: string; spreads?: Spread[]; jobs?: Job[]; decisions?: Decision[]; live: boolean; topicId?: string; market?: string; actors?: Record<string, string>; onClose: () => void;
 }) {
   const m = META[id] ?? META.hirer;
   const ens = useEns();
@@ -86,6 +87,7 @@ export default function AgentProfile({
             <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
+        {live && (id === "agent-good" || id === "agent-bad") && <BackAgent market={market} provider={actors?.[id]} name={m.title} />}
         <h2>Activity <span className="muted small">· {timeline.length}</span></h2>
         {!myJobs.length && !myDecisions.length && <p className="muted small">Nothing yet.</p>}
         <ul className="feed pscroll">

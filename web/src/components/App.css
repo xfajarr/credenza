@@ -293,3 +293,88 @@ button { color: #fff; }
 @media (max-width: 900px) { .hud.sheet .scene { bottom: calc(min(52vh, 560px) + 16px); } .panel { bottom: 10px; } .caption { bottom: calc(min(52vh, 560px) + 18px); } }
 @media (max-width: 520px) { .topbar { flex-wrap: wrap; } .topbar .controls { flex-wrap: wrap; } }
 @media (max-width: 520px) { .topbar .controls { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-start; } .topbar .controls > * { flex: none; } }
+.dmeta .rulediff { font-size: 11px; color: #8a6d1f; background: #F5B33B1f; border: 1px dashed #F5B33B; border-radius: 4px; padding: 0 6px; }
+/* back this agent */
+.back { margin: 14px 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcff; }
+.back h2 { margin: 0 0 4px; }
+.back-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.back-row label { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; background: #fff; }
+.back-row input { width: 80px; border: 0; outline: 0; font: 600 14px var(--font-mono), monospace; background: transparent; }
+.back button { font: 600 12px var(--font-mono), monospace; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--line); background: #fff; color: var(--ice); cursor: pointer; }
+.back button.primary { background: var(--ice); color: #fff; border-color: var(--ice); }
+.back button:disabled { opacity: .6; cursor: default; }
+.back .linkish { border: 0; padding: 0; background: none; text-decoration: underline dotted; font-weight: 400; }
+.back-meta { margin-top: 6px; color: var(--dim); }
+.back .ok { color: #1c8a5a; } .back .err { color: var(--coral); }
+.wallet-btn { display: inline-flex; }
+/* stake button + dialog / drawer */
+.stake-btn { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0; padding: 8px 18px 8px 10px; border-radius: 999px; border: 1px solid var(--ice); background: var(--ice); color: #fff; font: 700 13px var(--font-mono), monospace; letter-spacing: .06em; cursor: pointer; transition: transform .25s cubic-bezier(.34,1.6,.64,1); }
+.stake-btn:hover { transform: translateY(-2px) scale(1.03); }
+.stake-btn img { border-radius: 50%; background: #fff; }
+.stake-scrim { position: fixed; inset: 0; z-index: 100; background: #1a204055; backdrop-filter: blur(3px); display: grid; place-items: center; animation: fadeIn .2s ease; font-family: var(--font-mono), monospace; color: var(--ice); }
+.stake-dialog { position: relative; width: min(420px, calc(100vw - 32px)); background: #fff; border-radius: 16px; padding: 22px 22px 18px; box-shadow: 0 30px 80px #1a204044; animation: panelIn .4s cubic-bezier(.34,1.4,.64,1); }
+.stake-dialog h2 { margin: 4px 0 6px; font-size: 15px; }
+.stake-art { display: block; margin: -54px auto 4px; border-radius: 50%; background: #fff; box-shadow: 0 8px 20px #1a204022; }
+.stake-x { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 16px; color: var(--dim); cursor: pointer; }
+.stake-grip { display: none; }
+.stake-dialog .back-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.stake-dialog .back-row label { display: flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; flex: 1; }
+.stake-dialog .back-row input { width: 100%; border: 0; outline: 0; font: 700 18px var(--font-mono), monospace; background: transparent; color: var(--ice); }
+.stake-dialog button.primary, .stake-dialog .back-row button { font: 600 13px var(--font-mono), monospace; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ice); cursor: pointer; }
+.stake-dialog button.primary { background: var(--ice); color: #fff; border-color: var(--ice); }
+.stake-dialog > button.primary { width: 100%; margin-top: 8px; }
+.stake-dialog button:disabled { opacity: .6; cursor: default; }
+.stake-dialog .linkish { border: 0; padding: 0; background: none; text-decoration: underline dotted; color: var(--dim); font: inherit; cursor: pointer; }
+.stake-dialog .back-meta { margin-top: 8px; color: var(--dim); }
+.stake-dialog .ok { color: #1c8a5a; } .stake-dialog .err { color: var(--coral); }
+@keyframes fadeIn { from { opacity: 0; } }
+@keyframes drawerIn { from { transform: translateY(100%); } }
+@media (max-width: 640px) {
+  .stake-scrim { place-items: end stretch; }
+  .stake-dialog { width: 100%; border-radius: 18px 18px 0 0; padding: 14px 18px calc(18px + env(safe-area-inset-bottom)); animation: drawerIn .35s cubic-bezier(.22,1.2,.36,1); }
+  .stake-grip { display: block; width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 0 auto 8px; }
+  .stake-art { margin: 0 auto 4px; width: 48px; height: 48px; }
+}
+/* sketch-style Stake button: pastel card with a tilted icon tile popping off the corner */
+.stake-btn { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 300px; height: 64px; margin: 22px 0 14px 18px; padding: 0 0 0 48px;
+  background: #ffc9c9; color: var(--ice); border: 1.5px solid var(--ice); border-radius: 8px; box-shadow: 3px 3px 0 var(--ice); font: 700 22px var(--font-display), monospace; letter-spacing: .02em;
+  transition: transform .3s cubic-bezier(.34,1.6,.64,1), box-shadow .3s; }
+.stake-btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ice); }
+.stake-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ice); }
+.stake-tile { position: absolute; left: -18px; top: -20px; width: 72px; height: 72px; display: grid; place-items: center; background: #b2f2bb; border: 1.5px solid var(--ice); border-radius: 12px;
+  transform: rotate(-24deg); box-shadow: 2px 3px 0 #1a204055; transition: transform .45s cubic-bezier(.34,1.8,.64,1); }
+.stake-btn:hover .stake-tile { transform: rotate(-8deg) scale(1.08); }
+.stake-tile img { width: 48px; height: 48px; border-radius: 0; background: none; transform: rotate(24deg); }
+.stake-label { pointer-events: none; }
+/* Stake button v2: the 3D icon itself pops off the corner (no tile), button stays in our palette */
+.stake-btn { background: #efeaff; border-color: var(--ice); color: var(--ice); }
+.stake-tile { background: none; border: 0; box-shadow: none; width: 84px; height: 84px; left: -22px; top: -30px; transform: rotate(-16deg); filter: drop-shadow(2px 4px 0 #1a204033); }
+.stake-btn:hover .stake-tile { transform: rotate(-4deg) scale(1.1) translateY(-3px); }
+.stake-tile img { width: 84px; height: 84px; transform: none; }
+/* Stake button v3: same language as our other primary buttons (dark ink, mono caps), full width, icon pops off the left */
+.stake-btn { width: calc(100% - 4px); max-width: none; height: 52px; margin: 26px 0 14px 4px; padding: 0 0 0 40px; background: var(--ice); color: #fff; border: 1px solid var(--ice);
+  border-radius: 999px; box-shadow: 0 8px 20px #1a204026; font: 700 13px var(--font-mono), monospace; letter-spacing: .14em; text-transform: uppercase; }
+.stake-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px #1a204033; }
+.stake-btn:active { transform: translateY(1px); box-shadow: 0 4px 10px #1a204026; }
+.stake-tile { left: -6px; top: -24px; width: 72px; height: 72px; }
+.stake-tile img { width: 72px; height: 72px; }
+/* compact stake button inside leaderboard cards */
+.stake-btn.compact { height: 40px; margin: 18px 0 10px; width: 100%; padding-left: 44px; font-size: 12px; box-shadow: 0 6px 14px #1a204022; }
+.stake-btn.compact .stake-tile { width: 56px; height: 56px; left: -4px; top: -18px; }
+.stake-btn.compact .stake-tile img { width: 56px; height: 56px; }
+/* tx toasts */
+.toasts { position: fixed; z-index: 90; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; width: min(340px, calc(100vw - 24px)); font-family: var(--font-mono), monospace; }
+.toast { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--violet); border-radius: 10px; padding: 10px 12px; box-shadow: 0 12px 30px #1a204026; color: var(--ice); animation: panelIn .4s cubic-bezier(.34,1.4,.64,1); }
+.toast.success { border-left-color: #1c8a5a; } .toast.failed { border-left-color: var(--coral); }
+.toast-ico { width: 22px; height: 22px; display: grid; place-items: center; font-weight: 700; flex: none; }
+.toast.success .toast-ico { color: #1c8a5a; } .toast.failed .toast-ico { color: var(--coral); }
+.toast-ico .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--violet); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.toast-body b { font-size: 12px; } .toast-body span { font-size: 11px; color: var(--dim); }
+.toast-x { border: 0; background: none; color: var(--dim); cursor: pointer; }
+@media (max-width: 900px) { .toasts { top: 64px; bottom: auto; right: 12px; } }
+/* compact stake: small pill under the ENS name */
+.stake-btn.compact { display: inline-flex; width: auto; height: 26px; margin: 6px 0 0 10px; padding: 0 12px 0 26px; font-size: 10px; letter-spacing: .12em; box-shadow: 0 3px 8px #1a204022; }
+.stake-btn.compact .stake-tile { width: 34px; height: 34px; left: -12px; top: -6px; }
+.stake-btn.compact .stake-tile img { width: 34px; height: 34px; }
