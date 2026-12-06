@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { BotDecision, Job, Spread } from "@credenza/shared";
 import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
@@ -15,13 +15,38 @@ import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };
 type Tab = "agents" | "activity";
+const STORY_CAPTIONS = [
+  "Recruiter picks the cheapest spread and throws the job. The agent catches it.",
+  "The agent finishes and shoves its output into the glass test core.",
+  "Test FAILED. The agent pancakes; the recruiter is paid from its first-loss stake.",
+  "Underwriter yanks its backing. The failed agent's spread shoots up.",
+  "Next job goes to the cheaper agent. Tests pass, it celebrates.",
+];
 
 export default function App() {
   const live = useLiveMarket(MODE === "hedera");
   const [mock, setMock] = useState(initialState);
   const [step, setStep] = useState(0);
 
-  const isLive = MODE === "hedera";
+  // Story mode: replays the 5 demo beats on mock data (even in live mode) so every action can be seen.
+  // ?story=1 autoplays (handy for the demo video)
+  const [story, setStory] = useState<number | null>(null);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get("story")) setStory(0); }, []);
+  useEffect(() => {
+    if (story === null) return;
+    if (story >= STEP_LABELS.length) {
+      const t = setTimeout(() => setStory(null), 3500);
+      return () => clearTimeout(t);
+    }
+    const t = setTimeout(() => {
+      setMock((m) => nextStep(m, story));
+      setStory((n) => (n === null ? null : n + 1));
+    }, story === 0 ? 600 : 3800);
+    return () => clearTimeout(t);
+  }, [story]);
+  const playStory = () => { setMock(initialState()); setStory(0); };
+
+  const isLive = MODE === "hedera" && story === null;
   const spreads = isLive ? live.data?.spreads : mock.spreads;
   const jobs = isLive ? live.data?.jobs : mock.jobs;
   const decisions: Decision[] | undefined = isLive ? live.data?.decisions : [...mock.decisions].reverse();
@@ -49,7 +74,10 @@ export default function App() {
           <I.Logo className="logo" /> <span className="word">Credenza</span> <span className="dim">Glass Core Exchange</span>
         </div>
         <div className="controls">
-          {isLive ? (
+          <button className="story-btn" onClick={playStory} disabled={story !== null}>
+            {story === null ? "▶ Play story" : `${Math.min(story, STEP_LABELS.length)}/${STEP_LABELS.length}`}
+          </button>
+          {MODE === "hedera" ? (
             <LiveBar live={live} />
           ) : (
             <>
@@ -89,6 +117,13 @@ export default function App() {
         })}
       </div>
 
+      {story !== null && story > 0 && (
+        <div className="caption" key={story}>
+          <b>{Math.min(story, STEP_LABELS.length)}. {STEP_LABELS[Math.min(story, STEP_LABELS.length) - 1]}</b>
+          <span>{STORY_CAPTIONS[Math.min(story, STEP_LABELS.length) - 1]}</span>
+          <em>replay · demo data</em>
+        </div>
+      )}
       <Dock tabs={tabs} tab={tab} onPick={(id) => { setSelected(null); setTab(tab === id ? null : id); }} />
 
       {selected && (
