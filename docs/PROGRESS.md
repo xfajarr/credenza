@@ -25,6 +25,6 @@ Host the dashboard, record the video from a fresh `MARKET=hedera` demo run, writ
 - Palette midnight/cyan/violet/coral, fonts Oxanium + Barlow + IBM Plex Mono, icon set from Codex (`web/src/components/icons.tsx`).
 - Static export verified (`out/` served locally, live mode renders).
 
-## Hosting (19:02 WIB)
-- LIVE: https://zexoverz.github.io/credenza-demo/ (GitHub Pages, live Hedera mode). AWS workflow blocked (account out of credit).
-- Redeploy: `web/scripts/deploy-pages.sh` (run after each demo run so market.json is current). Use this URL for ENS `url` record / submission.
+## Hosting (19:05 WIB)
+- Target: goon4.site via S3 + CloudFront (.github/workflows/deploy-web.yml). BLOCKED: GitHub Actions on xfajarr account is locked (billing), job never starts. goon4.site has no DNS records yet (Spaceship NS).
+- Unblock: fix Actions billing, OR run the workflow's build + `aws s3 sync web/out ...` locally with the deployer AWS keys.

@@ -15,4 +15,4 @@
 - 2026-12-06 18:50: ENS = **ENSv2 on Sepolia** (legacy v1 controller is no longer a BaseRegistrar controller, registrations revert). Names: `credenza-<actor>.eth` (hirer, agent-good, agent-bad, bot) registered via ETHRegistrar 0xf633…a3d3 paid in MockUSDC. Records live on our own PermissionedResolver proxy `0x67a68903f7969FeFe5088EA83464b8afbdD9085c` (PublicResolverV2 needs NameWrapper names, unusable). Enhanced Access Control: keeper wallet (RUNNER) holds ROLE_SET_TEXT on key `cds.spread` only. Readers derive status: spread >= 1000 bps or missing = pruned. Read via Universal Resolver (`getEnsText`), the resolver's `text(bytes32)` reverts.
 
 - web: drei <Html> under React 19 can drop the first-mounted Html root; Scene mounts a dummy <Html> first as a workaround.
-- web: hosted on GitHub Pages under zexoverz/credenza-demo (no admin on team repo, AWS out of credit). basePath via NEXT_PUBLIC_BASE_PATH, empty for S3.
+- web: NEXT_PUBLIC_BASE_PATH (optional, empty for S3) supports sub-path hosting. GitHub Pages fallback dropped, hosting stays on AWS.
