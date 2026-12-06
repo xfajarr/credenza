@@ -2,11 +2,11 @@
 
 ## Status (2026-12-06 18:10 WIB)
 - [x] Repo setup: monorepo (contracts / agents / web / data / docs), AI context docs
-- [ ] Contracts: JobEscrow, ProtectionPool, Settlement + Foundry tests
-- [ ] Deploy to Hedera testnet
+- [x] Contracts: JobEscrow, ProtectionPool, Settlement + Foundry tests (9 passing)
+- [x] Deploy to Hedera testnet (see deployments/hedera-testnet.json)
 - [ ] ENS Sepolia: names, text records `cds.spread`, keeper
 - [ ] Agents: recruiter, provider (degrade mode), underwriter bots, runner, HCS log
-- [ ] Dataset + test suite (invoice → JSON)
+- [x] Dataset + test suite (invoice → JSON), agents/src/testsuite.ts
 - [~] Dashboard (Agent Market, Job Detail, Underwriting): built on mock data, `pnpm build` passes. NOT hosted yet (Vercel CLI not logged in)
 - [ ] README, video (≤5 min), submission
 

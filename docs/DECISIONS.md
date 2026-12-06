@@ -9,3 +9,4 @@
 
 - web: ABIs copied into `web/src/abi/` (not imported from `agents/`) so Vercel can build with Root Directory = `web`. Re-copy when ABIs change.
 - web: mock data mirrors contract event shapes so wiring live reads is a drop-in swap.
+- 2026-12-06: Hedera testnet via Hashio: always pass `--with-gas-price 1820gwei` (forge) / `--gas-price 1820gwei` (cast). Default estimate doubles price and fails with "Insufficient funds". Full deploy cost ~9.4 HBAR. Addresses in `deployments/hedera-testnet.json`.
