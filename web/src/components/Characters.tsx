@@ -26,14 +26,11 @@ const win = (t: number, len: number, a: number, b: number) => {
   return p < m ? ease((p - a) / (m - a)) : ease((b - p) / (b - m));
 };
 export const ROUTINES: Record<string, Routine> = {
-  // rolls up and down its lane, stops to look around and check the clipboard
-  hirer: (t) => ({ x: Math.sin(t * 0.5) * 0.6, ry: Math.sin(t * 0.5 + 1.6) * 0.5 + win(t, 9, 5, 7) * 0.9, rx: win(t, 9, 1, 2.5) * 0.25 }),
-  // busy worker: hops on the spot taping parcels, turns to the shelf now and then
-  "agent-good": (t) => ({ y: Math.max(0, Math.sin(t * 6)) * 0.12 * win(t, 6, 0, 3.5), ry: win(t, 6, 3.6, 5.8) * -1.4, rz: Math.sin(t * 6) * 0.06 * win(t, 6, 0, 3.5) }),
-  // dozes off and slumps, then jolts awake and spins around confused
-  "agent-bad": (t) => ({ rz: win(t, 8, 0.5, 4.5) * 0.45, y: win(t, 8, 0.5, 4.5) * -0.12 + win(t, 8, 4.6, 5.3) * 0.5, ry: win(t, 8, 5.2, 7.6) * Math.PI * 2 * 0.5 }),
-  // patrols in front of its dock, forks nodding as it goes
-  bot: (t) => ({ x: Math.sin(t * 0.35) * 0.9, ry: Math.cos(t * 0.35) > 0 ? 0.25 : -0.25, rx: Math.sin(t * 2.2) * 0.04 }),
+  // calm idles: a slow look around now and then, nothing more
+  hirer: (t) => ({ ry: win(t, 10, 6, 8) * 0.35 }),
+  "agent-good": (t) => ({ ry: win(t, 9, 3, 5) * -0.3 }),
+  "agent-bad": (t) => ({ rz: win(t, 11, 2, 5) * 0.12 }),
+  bot: (t) => ({ ry: win(t, 12, 4, 6.5) * 0.3 }),
 };
 
 function SpringBody({ beat, children, wobble = 0, routine }: { beat: Beat; children: React.ReactNode; wobble?: number; routine?: Routine }) {
@@ -67,10 +64,10 @@ function SpringBody({ beat, children, wobble = 0, routine }: { beat: Beat; child
     const k = 0.12; // smooth toward the routine pose so it never snaps
     g.position.x += ((p.x ?? 0) - g.position.x) * k;
     g.position.z += ((p.z ?? 0) - g.position.z) * k;
-    g.position.y = Math.abs(Math.sin(t * 2.2)) * 0.04 + (p.y ?? 0);
+    g.position.y = Math.sin(t * 1.6) * 0.015 + (p.y ?? 0);
     g.rotation.y += ((p.ry ?? 0) - g.rotation.y) * k;
     g.rotation.x += ((p.rx ?? 0) - g.rotation.x) * k;
-    g.rotation.z = Math.sin(t * 1.3) * 0.03 + Math.sin(t * 7.1) * wobble * 0.08 + (p.rz ?? 0);
+    g.rotation.z = Math.sin(t * 1.1) * 0.01 + Math.sin(t * 3) * wobble * 0.02 + (p.rz ?? 0);
   });
   return (
     <group ref={idle}>
