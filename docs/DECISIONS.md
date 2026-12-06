@@ -3,3 +3,6 @@
 - 2026-12-06: Monorepo layout `contracts/` (Foundry), `agents/` (Bun TS), `web/` (Next.js), `data/`, `docs/`.
 - 2026-12-06: Spread = weighted avg rate of underwriter quotes actually filled (not locked stake). Supersedes the old "wash trade" rule wording.
 - 2026-12-06: Contracts + x402 on Hedera testnet, ENS on Sepolia.
+- 2026-12-06: Native HBAR for escrow/stake/premium (no token). Hedera EVM msg.value is in tinybars (1e8/HBAR): never hardcode `ether` amounts in contracts; Settlement.MIN_BOND is a constructor arg.
+- 2026-12-06: Premium is credited to filling underwriters' capital immediately at job creation. Claims: provider first-loss stake first, then underwriters pro-rata to fill.
+- 2026-12-06: Dispute resolution = owner arbiter re-runs locked test suite (SP1 later). Wrong runner bond goes to disputer.
