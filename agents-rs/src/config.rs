@@ -8,10 +8,9 @@ use anyhow::{anyhow, Context, Result};
 use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_RPC: &str = "https://testnet.hashio.io/api";
-pub const MIRROR_URL: &str = "https://testnet.mirrornode.hedera.com/api/v1";
+
 pub const HASHSCAN: &str = "https://hashscan.io/testnet";
-/// Hedera testnet chain id.
-pub const CHAIN_ID: u64 = 296;
+
 /// Legacy gas price the relay accepts on testnet: 1820 gwei, in weibars.
 pub const GAS_PRICE_WEI: u128 = 1_820_000_000_000;
 
@@ -23,7 +22,9 @@ pub fn repo_root() -> Result<PathBuf> {
             return Ok(dir);
         }
         if !dir.pop() {
-            return Err(anyhow!("run from inside the credenza repo (no pnpm-workspace.yaml found)"));
+            return Err(anyhow!(
+                "run from inside the credenza repo (no pnpm-workspace.yaml found)"
+            ));
         }
     }
 }
@@ -44,7 +45,8 @@ pub fn require_env(name: &str) -> Result<String> {
 pub fn signer(var: &str) -> Result<PrivateKeySigner> {
     let raw = require_env(var)?;
     let hex = raw.strip_prefix("0x").unwrap_or(&raw);
-    hex.parse::<PrivateKeySigner>().with_context(|| format!("{var} is not a valid secp256k1 key"))
+    hex.parse::<PrivateKeySigner>()
+        .with_context(|| format!("{var} is not a valid secp256k1 key"))
 }
 
 /// `web/public/market.json`: the live market the dashboard follows.
@@ -66,6 +68,7 @@ pub fn market_path(root: &Path) -> PathBuf {
 
 pub fn read_market(root: &Path) -> Result<MarketFile> {
     let path = market_path(root);
-    let text = std::fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
+    let text =
+        std::fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
     serde_json::from_str(&text).with_context(|| format!("parse {}", path.display()))
 }

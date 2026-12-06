@@ -28,7 +28,8 @@ pub struct Invoice {
 
 pub fn load(root: &Path) -> Result<Vec<Invoice>> {
     let path = root.join("data/invoices.json");
-    let text = std::fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
+    let text =
+        std::fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
     Ok(serde_json::from_str(&text)?)
 }
 
@@ -96,8 +97,14 @@ pub fn extract(inv: &Invoice, degrade: bool) -> Result<InvoiceFields> {
     let text = &inv.text;
     let total_line = field(text, "Total due")?;
     let mut parts = total_line.split_whitespace();
-    let total: f64 = parts.next().ok_or_else(|| anyhow!("empty total"))?.parse()?;
-    let currency = parts.next().ok_or_else(|| anyhow!("total has no currency"))?.to_string();
+    let total: f64 = parts
+        .next()
+        .ok_or_else(|| anyhow!("empty total"))?
+        .parse()?;
+    let currency = parts
+        .next()
+        .ok_or_else(|| anyhow!("total has no currency"))?
+        .to_string();
     let mut out = InvoiceFields {
         vendor: field(text, "From")?.to_string(),
         invoice_no: field(text, "Invoice No")?.to_string(),
@@ -125,12 +132,22 @@ pub fn run_tests(out: &InvoiceFields, inv: &Invoice) -> TestResult {
     if !out.total.is_finite() {
         reasons.push("field total should be a number".into());
     } else if (out.total - inv.expected.total).abs() > 0.005 {
-        reasons.push(format!("total {} does not match {}", js_number(out.total), js_number(inv.expected.total)));
+        reasons.push(format!(
+            "total {} does not match {}",
+            js_number(out.total),
+            js_number(inv.expected.total)
+        ));
     }
     if out.payee.to_lowercase() != inv.expected.payee.to_lowercase() {
-        reasons.push(format!("payee {} does not match {}", out.payee, inv.expected.payee));
+        reasons.push(format!(
+            "payee {} does not match {}",
+            out.payee, inv.expected.payee
+        ));
     }
-    TestResult { passed: reasons.is_empty(), reasons }
+    TestResult {
+        passed: reasons.is_empty(),
+        reasons,
+    }
 }
 
 #[cfg(test)]

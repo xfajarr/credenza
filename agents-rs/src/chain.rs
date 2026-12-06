@@ -85,6 +85,7 @@ pub struct Spread {
 /// One actor's view of the market. Providers are referred to by name ("agent-good").
 #[derive(Clone)]
 pub struct Market {
+    #[allow(dead_code)]
     pub address: Address,
     pub me: Address,
     provider: DynProvider,
@@ -93,14 +94,25 @@ pub struct Market {
 }
 
 impl Market {
-    pub fn new(rpc: &str, signer: PrivateKeySigner, address: Address, names: BTreeMap<String, Address>) -> Result<Self> {
+    pub fn new(
+        rpc: &str,
+        signer: PrivateKeySigner,
+        address: Address,
+        names: BTreeMap<String, Address>,
+    ) -> Result<Self> {
         let me = signer.address();
         let provider = ProviderBuilder::new()
             .wallet(EthereumWallet::from(signer))
             .connect_http(rpc.parse().context("bad RPC url")?)
             .erased();
         let market = CredenzaMarket::new(address, provider.clone());
-        Ok(Self { address, me, provider, market, names })
+        Ok(Self {
+            address,
+            me,
+            provider,
+            market,
+            names,
+        })
     }
 
     fn contract(&self) -> &CredenzaMarket::CredenzaMarketInstance<DynProvider> {
@@ -108,11 +120,18 @@ impl Market {
     }
 
     pub fn addr(&self, name: &str) -> Result<Address> {
-        self.names.get(name).copied().ok_or_else(|| anyhow!("unknown actor {name}"))
+        self.names
+            .get(name)
+            .copied()
+            .ok_or_else(|| anyhow!("unknown actor {name}"))
     }
 
     fn name_of(&self, a: Address) -> String {
-        self.names.iter().find(|(_, v)| **v == a).map(|(k, _)| k.clone()).unwrap_or_else(|| a.to_string())
+        self.names
+            .iter()
+            .find(|(_, v)| **v == a)
+            .map(|(k, _)| k.clone())
+            .unwrap_or_else(|| a.to_string())
     }
 
     /// Waits until the relay's latest block reaches `block`, so the next read sees the write.
@@ -127,7 +146,11 @@ impl Market {
         Ok(())
     }
 
-    async fn finish(&self, what: &str, pending: alloy::providers::PendingTransactionBuilder<alloy::network::Ethereum>) -> Result<TransactionReceipt> {
+    async fn finish(
+        &self,
+        what: &str,
+        pending: alloy::providers::PendingTransactionBuilder<alloy::network::Ethereum>,
+    ) -> Result<TransactionReceipt> {
         let hash = *pending.tx_hash();
         let receipt = pending
             .with_timeout(Some(Duration::from_secs(120)))
@@ -147,36 +170,67 @@ impl Market {
         Ok(weibar_to_hbar(self.provider.get_balance(self.me).await?))
     }
 
-    pub async fn create_job(&self, provider: &str, amount_hbar: f64, deadline: u64, test_hash: B256) -> Result<(u64, B256)> {
+    pub async fn create_job(
+        &self,
+        provider: &str,
+        amount_hbar: f64,
+        deadline: u64,
+        test_hash: B256,
+    ) -> Result<(u64, B256)> {
         let call = self
             .contract()
             .createJob(self.addr(provider)?, deadline, test_hash)
             .value(hbar_to_weibar(amount_hbar))
             .gas_price(GAS_PRICE_WEI);
-        let receipt = self.finish("createJob", call.send().await.context("createJob send")?).await?;
+        let receipt = self
+            .finish("createJob", call.send().await.context("createJob send")?)
+            .await?;
         let id = receipt
             .inner
             .logs()
             .iter()
             .find_map(|l| l.log_decode::<CredenzaMarket::JobCreated>().ok())
             .map(|l| l.inner.data.id.to::<u64>())
-            .ok_or_else(|| anyhow!("createJob {} emitted no JobCreated", receipt.transaction_hash))?;
+            .ok_or_else(|| {
+                anyhow!(
+                    "createJob {} emitted no JobCreated",
+                    receipt.transaction_hash
+                )
+            })?;
         Ok((id, receipt.transaction_hash))
     }
 
     pub async fn submit_output(&self, id: u64, output_hash: B256) -> Result<B256> {
-        let call = self.contract().submitOutput(U256::from(id), output_hash).gas_price(GAS_PRICE_WEI);
-        Ok(self.finish("submitOutput", call.send().await?).await?.transaction_hash)
+        let call = self
+            .contract()
+            .submitOutput(U256::from(id), output_hash)
+            .gas_price(GAS_PRICE_WEI);
+        Ok(self
+            .finish("submitOutput", call.send().await?)
+            .await?
+            .transaction_hash)
     }
 
     pub async fn post_result(&self, id: u64, passed: bool) -> Result<B256> {
-        let call = self.contract().postResult(U256::from(id), passed).gas_price(GAS_PRICE_WEI);
-        Ok(self.finish("postResult", call.send().await?).await?.transaction_hash)
+        let call = self
+            .contract()
+            .postResult(U256::from(id), passed)
+            .gas_price(GAS_PRICE_WEI);
+        Ok(self
+            .finish("postResult", call.send().await?)
+            .await?
+            .transaction_hash)
     }
 
     pub async fn settle(&self, id: u64) -> Result<B256> {
-        let call = self.contract().settle(U256::from(id)).gas_price(GAS_PRICE_WEI);
-        Ok(self.finish("settle", call.send().await?).await?.transaction_hash)
+        let call = self
+            .contract()
+            .settle(U256::from(id))
+            .gas_price(GAS_PRICE_WEI);
+        Ok(self
+            .finish("settle", call.send().await?)
+            .await?
+            .transaction_hash)
     }
 
     pub async fn stake_underwriter(&self, provider: &str, amount_hbar: f64) -> Result<B256> {
@@ -185,25 +239,47 @@ impl Market {
             .stakeUnderwriter(self.addr(provider)?)
             .value(hbar_to_weibar(amount_hbar))
             .gas_price(GAS_PRICE_WEI);
-        Ok(self.finish("stakeUnderwriter", call.send().await?).await?.transaction_hash)
+        Ok(self
+            .finish("stakeUnderwriter", call.send().await?)
+            .await?
+            .transaction_hash)
     }
 
     pub async fn request_withdraw(&self, provider: &str) -> Result<B256> {
-        let call = self.contract().requestWithdraw(self.addr(provider)?).gas_price(GAS_PRICE_WEI);
-        Ok(self.finish("requestWithdraw", call.send().await?).await?.transaction_hash)
+        let call = self
+            .contract()
+            .requestWithdraw(self.addr(provider)?)
+            .gas_price(GAS_PRICE_WEI);
+        Ok(self
+            .finish("requestWithdraw", call.send().await?)
+            .await?
+            .transaction_hash)
     }
 
     pub async fn backing_of(&self, provider: &str, who: Address) -> Result<f64> {
-        let b = self.contract().backingOf(self.addr(provider)?, who).call().await?;
+        let b = self
+            .contract()
+            .backingOf(self.addr(provider)?, who)
+            .call()
+            .await?;
         Ok(tinybar_to_hbar(b))
     }
 
     pub async fn open_jobs(&self, provider: &str) -> Result<u64> {
-        Ok(self.contract().openJobs(self.addr(provider)?).call().await?.to::<u64>())
+        Ok(self
+            .contract()
+            .openJobs(self.addr(provider)?)
+            .call()
+            .await?
+            .to::<u64>())
     }
 
     pub async fn get_spread(&self, provider: &str) -> Result<Spread> {
-        let r = self.contract().getSpread(self.addr(provider)?).call().await?;
+        let r = self
+            .contract()
+            .getSpread(self.addr(provider)?)
+            .call()
+            .await?;
         Ok(Spread {
             provider: provider.to_string(),
             bps: r.bps.to::<u64>(),
@@ -247,7 +323,10 @@ mod tests {
     fn hbar_units_round_trip() {
         assert_eq!(hbar_to_tinybar(2.0), U256::from(200_000_000u64));
         assert_eq!(hbar_to_weibar(1.0), U256::from(10u128.pow(18)));
-        assert_eq!(weibar_to_hbar(U256::from(10u128.pow(18)) * U256::from(3u8)), 3.0);
+        assert_eq!(
+            weibar_to_hbar(U256::from(10u128.pow(18)) * U256::from(3u8)),
+            3.0
+        );
         assert_eq!(tinybar_to_hbar(U256::from(1_005_000_000u64)), 10.05);
     }
 }
