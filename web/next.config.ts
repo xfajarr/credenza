@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // shared/market.ts is TypeScript source, not a built package.
+  transpilePackages: ["@credenza/shared"],
   turbopack: {
     rules: {
       "*.css": {

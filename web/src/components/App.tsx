@@ -1,8 +1,10 @@
+"use client";
+
 import { useState } from "react";
 import type { BotDecision, Job, Spread } from "@credenza/shared";
-import { initialState, nextStep, STEP_LABELS } from "./data/mock";
-import { HASHSCAN } from "./data/hedera";
-import { MODE, useLiveMarket, type LiveState } from "./data/source";
+import { initialState, nextStep, STEP_LABELS } from "../data/mock";
+import { HASHSCAN } from "../data/hedera";
+import { MODE, useLiveMarket, type LiveState } from "../data/source";
 import "./App.css";
 
 type Decision = BotDecision & { sequence?: number };

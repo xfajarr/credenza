@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { fetchLive, loadConfig, type LiveData, type MarketConfig } from "./hedera";
 
-export const MODE: "mock" | "hedera" = import.meta.env.VITE_MARKET === "hedera" ? "hedera" : "mock";
+export const MODE: "mock" | "hedera" = process.env.NEXT_PUBLIC_MARKET === "hedera" ? "hedera" : "mock";
 export const POLL_MS = 5000;
 
 export interface LiveState {
