@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { BotDecision, Job, Spread } from "@credenza/shared";
 import { initialState, nextStep, STEP_LABELS } from "../data/mock";
 import { HASHSCAN } from "../data/hedera";
@@ -86,17 +86,10 @@ export default function App() {
         })}
       </div>
 
-      <nav className="dock">
-        {tabs.map((t) => (
-          <button key={t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(tab === t.id ? null : t.id)}>
-            {t.icon}
-            <span>{t.label}</span>
-          </button>
-        ))}
-      </nav>
+      <Dock tabs={tabs} tab={tab} onPick={(id) => setTab(tab === id ? null : id)} />
 
       {tab && (
-        <aside className="panel">
+        <aside className="panel" key={tab}>
           <button className="close" onClick={() => setTab(null)} aria-label="Close panel"><I.Close /></button>
           {tab === "agents" && (
             <section>
@@ -147,6 +140,27 @@ export default function App() {
         <span>column height = spread</span>
       </div>
     </main>
+  );
+}
+
+/** Tab dock with a sliding indicator that springs between tabs. */
+function Dock({ tabs, tab, onPick }: { tabs: { id: Tab; label: string; icon: React.ReactNode }[]; tab: Tab | null; onPick: (id: Tab) => void }) {
+  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [box, setBox] = useState<{ left: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = tab ? refs.current[tab] : null;
+    setBox(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+  }, [tab, tabs.map((t) => t.label).join()]);
+  return (
+    <nav className="dock">
+      <span className={`dock-ind ${box ? "" : "off"}`} style={box ? { transform: `translateX(${box.left}px)`, width: box.width } : undefined} />
+      {tabs.map((t) => (
+        <button key={t.id} ref={(el) => { refs.current[t.id] = el; }} className={tab === t.id ? "on" : ""} onClick={() => onPick(t.id)}>
+          {t.icon}
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </nav>
   );
 }
 

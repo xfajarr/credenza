@@ -8,7 +8,7 @@ main.hud { position: fixed; inset: 0; overflow: hidden; font-family: ui-sans-ser
 .hud .hero-num { font-size: 40px; }
 .dock { z-index: 20; position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: #161c38dd; border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(8px); }
 .dock button { background: transparent; color: var(--dim); padding: 8px 16px; }
-.dock button.on { background: linear-gradient(90deg, var(--violet), var(--cyan)); color: #0b0f2a; }
+.dock button.on { color: var(--ice); }
 .panel { z-index: 20; position: absolute; top: 70px; right: 22px; bottom: 84px; width: min(420px, calc(100vw - 44px)); overflow: auto; background: #161c38e6; backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
 .panel .close { position: absolute; top: 8px; right: 10px; background: transparent; color: var(--dim); font-size: 20px; padding: 2px 8px; }
 .panel table { font-size: 13px; }
@@ -26,7 +26,7 @@ main.hud { position: fixed; inset: 0; overflow: hidden; font-family: ui-sans-ser
 .badge { font-size: 11px; letter-spacing: .08em; padding: 4px 10px; border: 1px solid #6b5a1e; color: #e5c454; border-radius: 999px; }
 .badge.live { border-color: #1d5f6f; color: var(--cyan); box-shadow: 0 0 12px #62dbff33; }
 .badge.stale { border-color: #6b1e1e; color: var(--coral); }
-button { background: linear-gradient(90deg, var(--violet), var(--cyan)); color: #0b0f2a; font-weight: 700; border: 0; padding: 9px 16px; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 700; }
+button { background: var(--ice); color: #0b0f2a; font-weight: 700; border: 0; padding: 9px 16px; border-radius: 4px; cursor: pointer; font: inherit; font-weight: 700; }
 .hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 16px; }
 .hero-card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 20px; }
 .hero-card.safe .hero-num { color: var(--cyan); text-shadow: 0 0 24px #62dbff55; }
@@ -117,3 +117,17 @@ button, table, .tag, .crate, .price { font-family: var(--font-mono), monospace; 
 .hero-num { font-family: var(--font-display), monospace; font-weight: 700; letter-spacing: -.04em; }
 .brand, .hero-name { font-family: var(--font-display), monospace; }
 .panel td:first-child { white-space: nowrap; }
+
+/* dock: sliding indicator instead of a gradient pill */
+.dock { padding: 6px; }
+.dock button { position: relative; z-index: 1; background: transparent; transition: color .25s; }
+.dock button:hover { color: var(--ice); }
+.dock-ind { position: absolute; top: 6px; bottom: 6px; left: 0; border-radius: 3px; background: #222a55; border: 1px solid #3a4580; box-shadow: inset 0 -2px 0 var(--cyan);
+  transition: transform .55s cubic-bezier(.34, 1.56, .64, 1), width .55s cubic-bezier(.34, 1.56, .64, 1), opacity .2s; }
+.dock-ind.off { opacity: 0; }
+.dock button.on svg { color: var(--cyan); }
+/* panel springs in from the right; content fades up */
+.panel { animation: panelIn .6s cubic-bezier(.34, 1.4, .64, 1); }
+.panel > section, .panel > div { animation: fadeUp .45s .08s both ease-out; }
+@keyframes panelIn { from { transform: translateX(40px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fadeUp { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
