@@ -1,4 +1,4 @@
-:root { --bg:#090D24; --panel:#161C38; --line:#252d55; --ice:#F0F4FF; --cyan:#62DBFF; --violet:#A995FF; --coral:#FF8078; --dim:#8b93b8; }
+:root { --font-ui: var(--font-mono); --bg:#090D24; --panel:#161C38; --line:#252d55; --ice:#F0F4FF; --cyan:#62DBFF; --violet:#A995FF; --coral:#FF8078; --dim:#8b93b8; }
 main.hud { position: fixed; inset: 0; overflow: hidden; font-family: ui-sans-serif, system-ui, sans-serif; color: var(--ice); }
 .hud .scene { position: absolute; inset: 0; height: auto; border: 0; border-radius: 0; }
 .topbar { z-index: 20; position: absolute; top: 0; left: 0; right: 0; padding: 16px 22px; background: linear-gradient(#090d24ee, #090d2400); pointer-events: none; }
@@ -112,3 +112,8 @@ h2 svg { width: 16px; height: 16px; }
 main.hud::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 10; background: repeating-linear-gradient(0deg, #00000022 0 1px, transparent 1px 3px); }
 .panel { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #3b4580 transparent; }
 
+
+button, table, .tag, .crate, .price { font-family: var(--font-mono), monospace; }
+.hero-num { font-family: var(--font-display), monospace; font-weight: 700; letter-spacing: -.04em; }
+.brand, .hero-name { font-family: var(--font-display), monospace; }
+.panel td:first-child { white-space: nowrap; }

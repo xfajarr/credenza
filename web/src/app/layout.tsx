@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Oxanium, Barlow, IBM_Plex_Mono } from "next/font/google";
+import { Space_Mono, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Oxanium({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-display" });
-const ui = Barlow({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-ui" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
+// All-mono identity: Space Mono for display, IBM Plex Mono for UI and numbers.
+const display = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-display" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "Credenza · Glass Core Exchange",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );
