@@ -16,3 +16,8 @@ Contracts lead starts on JobEscrow + ProtectionPool.
 ## Blockers / open questions
 - Max video length, ETH stake size, two prizes from same sponsor allowed?
 - Hedera testnet + Sepolia keys needed in `.env`.
+
+## Lane ownership (parallel sessions)
+- Session A (agents/contracts): `contracts/`, `agents/`, `data/`
+- Session B (frontend): `web/` only. ABIs in `agents/src/abi/*.json`, events listed in contracts/src.
+- Always `git pull --rebase` before push. Only touch your lane + docs/PROGRESS.md.
