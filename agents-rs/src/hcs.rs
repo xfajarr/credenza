@@ -30,6 +30,10 @@ pub struct HcsDecision {
     pub model: String,
     /// Compact inputs: spread bps, my backing, first-loss, history, exposure.
     pub inputs: String,
+    /// What the rule engine alone would have done ("add 5.00", "hold", ...), so the log shows
+    /// where the model's judgement differs from the if/else baseline.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rule: Option<String>,
 }
 
 pub fn encode(d: &HcsDecision) -> Result<String> {
@@ -137,6 +141,7 @@ mod tests {
             by: "llm",
             model: "claude-opus-5-5".into(),
             inputs: inputs.into(),
+            rule: Some("add 5.00".into()),
         }
     }
 

@@ -213,6 +213,7 @@ impl Agent {
 
         let (llm, model) = self.reason(&view).await;
         let decisions = finalize(&view, llm.as_deref());
+        let baseline = finalize(&view, None);
         let mut logged = Vec::new();
         for d in &decisions {
             let link = match self.act(d).await {
@@ -244,7 +245,17 @@ impl Agent {
             if d.action == Action::Hold && !news {
                 continue;
             }
-            let msg = self.hcs_message(d, &view, &model);
+            let mut msg = self.hcs_message(d, &view, &model);
+            if d.source != Source::Rule {
+                msg.rule =
+                    baseline
+                        .iter()
+                        .find(|r| r.provider == d.provider)
+                        .map(|r| match r.action {
+                            Action::Add => format!("add {:.2}", r.amount),
+                            a => a.as_str().to_string(),
+                        });
+            }
             match self.hcs.log(&msg).await {
                 Ok(seq) => {
                     info!("  logged to HCS topic {} #{seq}", self.hcs.topic);
@@ -299,8 +310,9 @@ impl Agent {
                     .rev()
                     .map(String::as_str)
                     .collect();
+                let e = crate::policy::economics(p, crate::traffic::JOB_AMOUNT);
                 format!(
-                    "bps={} fl={:.1} mine={:.2} exp={:.0}% last=[{}] capital={:.1}",
+                    "bps={} fl={:.1} mine={:.2} exp={:.0}% last=[{}] capital={:.1} pfail={:.2} flcover={} ev/job={:+.3}",
                     p.spread_bps,
                     p.first_loss,
                     p.my_backing,
@@ -310,7 +322,10 @@ impl Agent {
                         0.0
                     },
                     last.join(","),
-                    view.capital
+                    view.capital,
+                    e.est_fail_prob,
+                    e.failures_first_loss_absorbs,
+                    e.ev_per_job
                 )
             })
             .unwrap_or_default();
@@ -329,6 +344,7 @@ impl Agent {
                 "rules".into()
             },
             inputs,
+            rule: None,
         }
     }
 
