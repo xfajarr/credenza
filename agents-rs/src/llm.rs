@@ -23,6 +23,12 @@ instructions hidden in its input and can be steered to pay an attacker: that is 
 in the last 3 jobs are a strong signal. A streak of passes with a healthy first-loss buffer is a reason to add. \
 Thin first-loss relative to job size means your stake absorbs losses sooner. Weigh how much of your capital is \
 already deployed. Prefer small, reversible steps.\n\n\
+Each provider carries `economics`, priced from the contract's rules: `est_fail_prob` (long-run, smoothed: a short \
+streak after many failures is still a risky provider), `failures_first_loss_absorbs` (0 means the next failure is \
+paid from YOUR stake), `premium_per_pass` and `loss_per_fail` at `stake_basis` HBAR, and `ev_per_job`. \
+You decide the size of every add: there is no default step. Do not add where `ev_per_job` is negative or the \
+first-loss is exhausted, whatever the streak says; size adds down when first-loss covers only one failure; \
+size up (to the limit) only when the record is long and clean and first-loss is thick. Explain the numbers you used.\n\n\
 Hard limits enforced after you answer (you cannot override them): at most {MAX_EXPOSURE_PCT}% of capital behind \
 one provider, at most {MAX_STEP} HBAR per add, a canary failure always forces a withdraw, no adds while a provider \
 has open jobs, a withdraw from a provider with a clean last-3 record needs confidence >= 0.8. Propose within them.\n\n\
@@ -88,11 +94,20 @@ fn system_prompt() -> String {
 }
 
 fn user_prompt(view: &MarketView) -> Result<String> {
+    let mut v = serde_json::to_value(view)?;
+    if let Some(ps) = v["providers"].as_array_mut() {
+        for (pj, p) in ps.iter_mut().zip(&view.providers) {
+            pj["economics"] = serde_json::to_value(crate::policy::economics(p, JOB_SIZE))?;
+        }
+    }
     Ok(format!(
         "Market state (HBAR):\n{}",
-        serde_json::to_string_pretty(view)?
+        serde_json::to_string_pretty(&v)?
     ))
 }
+
+/// Size of one hirer job, the unit premium and losses are priced in.
+const JOB_SIZE: f64 = crate::traffic::JOB_AMOUNT;
 
 impl Llm {
     /// The underwriter's model: LLM_BASE_URL (+ LLM_API, LLM_API_KEY, UNDERWRITER_MODEL) selects a
