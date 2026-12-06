@@ -62,6 +62,9 @@ pub struct Job {
     pub deadline: u64,
     pub test_hash: B256,
     pub status: JobStatus,
+    /// The contract's own `settled` flag: escrow paid out.
+    #[serde(skip)]
+    pub closed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tx_hash: Option<B256>,
 }
@@ -101,7 +104,13 @@ impl Market {
         names: BTreeMap<String, Address>,
     ) -> Result<Self> {
         let me = signer.address();
+        // Nonces are fetched per transaction: the default cached manager keeps counting after a
+        // send the relay rejected, and every later transaction then fails with WRONG_NONCE.
         let provider = ProviderBuilder::new()
+            .disable_recommended_fillers()
+            .with_gas_estimation()
+            .with_simple_nonce_management()
+            .fetch_chain_id()
             .wallet(EthereumWallet::from(signer))
             .connect_http(rpc.parse().context("bad RPC url")?)
             .erased();
@@ -152,11 +161,18 @@ impl Market {
         pending: alloy::providers::PendingTransactionBuilder<alloy::network::Ethereum>,
     ) -> Result<TransactionReceipt> {
         let hash = *pending.tx_hash();
-        let receipt = pending
-            .with_timeout(Some(Duration::from_secs(120)))
+        let receipt = match pending
+            .with_timeout(Some(Duration::from_secs(90)))
             .get_receipt()
             .await
-            .with_context(|| format!("{what} {hash}: no receipt"))?;
+        {
+            Ok(r) => r,
+            // The relay answers 5xx under load even when the transaction went through: poll.
+            Err(first) => self
+                .poll_receipt(hash)
+                .await
+                .with_context(|| format!("{what} {hash}: no receipt ({first})"))?,
+        };
         if !receipt.status() {
             bail!("{what} reverted: {hash}");
         }
@@ -166,8 +182,59 @@ impl Market {
         Ok(receipt)
     }
 
+    async fn poll_receipt(&self, hash: B256) -> Result<TransactionReceipt> {
+        for _ in 0..30 {
+            if let Ok(Some(r)) = self.provider.get_transaction_receipt(hash).await {
+                return Ok(r);
+            }
+            tokio::time::sleep(Duration::from_secs(3)).await;
+        }
+        bail!("receipt not found after 90s")
+    }
+
     pub async fn balance_hbar(&self) -> Result<f64> {
         Ok(weibar_to_hbar(self.provider.get_balance(self.me).await?))
+    }
+
+    /// Retries a send that failed before it reached consensus (relay 5xx, gas price lookup).
+    async fn send_retry<F, Fut>(&self, what: &str, mut f: F) -> Result<TransactionReceipt>
+    where
+        F: FnMut() -> Fut,
+        Fut: std::future::Future<
+            Output = Result<
+                alloy::providers::PendingTransactionBuilder<alloy::network::Ethereum>,
+                alloy::contract::Error,
+            >,
+        >,
+    {
+        let mut last = None;
+        for attempt in 0..5u64 {
+            match f().await {
+                Ok(pending) => return self.finish(what, pending).await,
+                Err(e) => {
+                    let msg = e.to_string();
+                    let transient = [
+                        "gas price",
+                        "503",
+                        "504",
+                        "502",
+                        "-32020",
+                        "timed out",
+                        "error sending request",
+                        "upstream",
+                    ]
+                    .iter()
+                    .any(|k| msg.contains(k));
+                    if !transient {
+                        return Err(anyhow!("{what}: {msg}"));
+                    }
+                    tracing::warn!("{what}: relay error, retrying ({msg})");
+                    last = Some(msg);
+                    tokio::time::sleep(Duration::from_secs(3 * (attempt + 1))).await;
+                }
+            }
+        }
+        bail!("{what}: relay kept failing: {}", last.unwrap_or_default())
     }
 
     pub async fn create_job(
@@ -182,9 +249,7 @@ impl Market {
             .createJob(self.addr(provider)?, deadline, test_hash)
             .value(hbar_to_weibar(amount_hbar))
             .gas_price(GAS_PRICE_WEI);
-        let receipt = self
-            .finish("createJob", call.send().await.context("createJob send")?)
-            .await?;
+        let receipt = self.send_retry("createJob", || call.send()).await?;
         let id = receipt
             .inner
             .logs()
@@ -206,7 +271,7 @@ impl Market {
             .submitOutput(U256::from(id), output_hash)
             .gas_price(GAS_PRICE_WEI);
         Ok(self
-            .finish("submitOutput", call.send().await?)
+            .send_retry("submitOutput", || call.send())
             .await?
             .transaction_hash)
     }
@@ -217,7 +282,7 @@ impl Market {
             .postResult(U256::from(id), passed)
             .gas_price(GAS_PRICE_WEI);
         Ok(self
-            .finish("postResult", call.send().await?)
+            .send_retry("postResult", || call.send())
             .await?
             .transaction_hash)
     }
@@ -228,7 +293,7 @@ impl Market {
             .settle(U256::from(id))
             .gas_price(GAS_PRICE_WEI);
         Ok(self
-            .finish("settle", call.send().await?)
+            .send_retry("settle", || call.send())
             .await?
             .transaction_hash)
     }
@@ -240,7 +305,7 @@ impl Market {
             .value(hbar_to_weibar(amount_hbar))
             .gas_price(GAS_PRICE_WEI);
         Ok(self
-            .finish("stakeUnderwriter", call.send().await?)
+            .send_retry("stakeUnderwriter", || call.send())
             .await?
             .transaction_hash)
     }
@@ -251,7 +316,7 @@ impl Market {
             .requestWithdraw(self.addr(provider)?)
             .gas_price(GAS_PRICE_WEI);
         Ok(self
-            .finish("requestWithdraw", call.send().await?)
+            .send_retry("requestWithdraw", || call.send())
             .await?
             .transaction_hash)
     }
@@ -308,6 +373,7 @@ impl Market {
                 deadline: j.deadline,
                 test_hash: j.testHash,
                 status,
+                closed: j.settled,
                 tx_hash: None,
             });
         }
