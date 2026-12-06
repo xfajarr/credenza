@@ -294,6 +294,11 @@ impl Agent {
         if traffic::resume(a, &jobs, &self.invoices, now()).await? > 0 {
             return Ok(()); // let the underwriter react to the finished job first
         }
+        // TRAFFIC_MAX_JOBS caps jobs per market, so an unattended demo loop can't drain the hirer.
+        let cap = config::env("TRAFFIC_MAX_JOBS").and_then(|v| v.parse::<usize>().ok());
+        if cap.is_some_and(|c| jobs.len() >= c) {
+            return Ok(());
+        }
         traffic::run_round(a, &spreads, &self.invoices, jobs.len() as u64, now()).await?;
         Ok(())
     }
