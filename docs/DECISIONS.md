@@ -3,3 +3,11 @@
 - 2026-12-06: Monorepo layout `contracts/` (Foundry), `agents/` (Bun TS), `web/` (Next.js), `data/`, `docs/`.
 - 2026-12-06: Spread = weighted avg rate of underwriter quotes actually filled (not locked stake). Supersedes the old "wash trade" rule wording.
 - 2026-12-06: Contracts + x402 on Hedera testnet, ENS on Sepolia.
+- 2026-12-06: One contract `CredenzaMarket` instead of JobEscrow + ProtectionPool + Settlement (time). Same flow: escrow, first-loss used before underwriter stake, objective settle.
+- 2026-12-06: Spread uses the spec's fallback "simple track-record formula": 300 bps − first-loss discount (5 bps per HBAR, max 200) + 400 per fail in the last 3 jobs + 500 if no underwriter backing. CONFLICT: this replaces, for now, the 18:08 decision "spread = weighted avg rate of filled underwriter quotes". The quote market is not built; it needs a contract change, redeploy and dashboard change (2+ h).
+- 2026-12-06: Failure is decided by a trusted runner (spec fallback for SP1), no bond or dispute window. Stated in README.
+- 2026-12-06: "Stake locked ≥24h" became: stakes cannot move while the provider has an unsettled job, and job deadlines are capped at 1 day.
+- 2026-12-06: A job past its deadline is refunded but not counted as a fail (spec says it should be). Known gap.
+- 2026-12-06: Underwriter is one rule-based bot logging every decision to HCS (no competing bots, no Jev).
+- 2026-12-06: Payments are native HBAR (tinybars in the contract); x402 not used.
+- 2026-12-06: Layout follows the team scaffold; agents run on Node (tsx) and also under bun; dashboard ported from Vite to Next.js.
